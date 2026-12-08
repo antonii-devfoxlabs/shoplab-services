@@ -59,6 +59,12 @@ describe("the cart store in Postgres", { tags: ["SL-4"] }, () => {
     expect(cart).toEqual(deskMatCart);
   });
 
+  test("a token never saved has no cart", async () => {
+    const cart = await postgresCartStore(pool).load("token-of-nobody");
+
+    expect(cart).toBeUndefined();
+  });
+
   test("item ids are whole numbers, one after another", async () => {
     const store = postgresCartStore(pool);
 

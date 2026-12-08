@@ -140,13 +140,14 @@ when the file in the repository differs from the one the cart's test
 writes. Pact's usage statistics are turned off here (`PACT_DO_NOT_TRACK`
 in `vitest.config.ts`, `scarfSettings` in `package.json`).
 
-## Requirements
+## Requirements and the test map
 
 `docs/requirements.md` says what the services must do: ShopLab's
 stories they build, and three requirements of their own (SV-1 to
 SV-3). Each test names the requirement it checks in its `tags`, so
 `npx vitest list --tagsFilter=SL-4` lists the tests of one
-requirement.
+requirement. `docs/test-map.md` puts each risk of the register at the
+cheapest level that can catch it, and names the gaps.
 
 ## Mutation testing
 
@@ -162,7 +163,9 @@ npx stryker run
 ```
 
 `stryker.config.mjs` says which code to change: the gateway's
-`server.ts` for now. The run prints each surviving mutant and a table
+`server.ts`. `stryker.cart.config.mjs` changes the cart's two stores
+instead: `npx stryker run stryker.cart.config.mjs`, with Docker
+running for the database tests. The run prints each surviving mutant and a table
 with the **mutation score**, the share of mutants the tests caught, and
 writes the same report as a web page to `reports/mutation/mutation.html`.
 

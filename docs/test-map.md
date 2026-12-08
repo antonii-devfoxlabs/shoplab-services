@@ -1,0 +1,62 @@
+# ShopLab's test map
+
+Where each risk of `docs/risk-register.md` is caught: the cheapest
+level of test that can see it, the test there, and the gaps. Read it
+with the register, which says how likely and how harmful each risk is.
+
+## Each risk at its level
+
+| Risk           | Requirement | Score | Cheapest level | Covered by                                          |
+| -------------- | ----------- | ----- | -------------- | --------------------------------------------------- |
+| Price unit     | SL-4        | 6     | Service        | Cart service: euros become cents                    |
+| Gateway cookie | SL-4        | 6     | Integration    | **Gap**                                             |
+| Slow service   | SV-1        | 6     | Integration    | Gateway: a service that does not answer             |
+| Category route | SL-3        | 4     | Integration    | **Gap**                                             |
+| Seam drift     | SL-4        | 4     | Contract       | Contract between the cart and the catalogue         |
+| Database types | SL-4        | 4     | Database       | Cart store in Postgres: item ids                    |
+| Delivery price | SL-6        | 3     | Unit           | Pricing: delivery                                   |
+| Cart memory    | SL-4        | 3     | Database       | Cart store in Postgres: a cart outlives the service |
+| Out of stock   | SL-3        | 2     | Service        | Cart service: a product out of stock is refused     |
+| Outage error   | SV-3        | 2     | Integration    | **Gap**, accepted for now                           |
+
+Three gaps, all in the gateway and all at the integration level: only
+the services running together show them. The first two are the
+automation backlog; Outage error is below its line.
+
+## The levels the register does not reach
+
+- **Component**: the cart table's tests (SL-4) check what the cart
+  page draws. The register has no risk for the page yet.
+- **End-to-end**: the Level 1 suite, `shoplab-suite`, walks each path
+  a customer takes. It runs against the shop, not on every change to
+  these services, so it covers no risk here (a risk is covered only by
+  a test that runs on every change).
+
+## The shape
+
+| Level       | Tests |
+| ----------- | ----- |
+| Unit        | 25    |
+| Component   | 2     |
+| Service     | 6     |
+| Database    | 3     |
+| Contract    | 2     |
+| Integration | 5     |
+
+43 tests. The pricing rules and the cart's rules sit on a wide unit
+base, as in a pyramid; the services in between, as in a honeycomb.
+
+## Mutation runs
+
+| Code                             | Config                    | First run | Now    |
+| -------------------------------- | ------------------------- | --------- | ------ |
+| `services/gateway/src/server.ts` | `stryker.config.mjs`      | 51.32%    | 60.24% |
+| The cart's two stores            | `stryker.cart.config.mjs` | 82.61%    | 100%   |
+
+The gateway's score rose with the fixed 404 test and the time-limit
+test. The cart's stores had four surviving mutants. A token that was never
+saved made both stores fail instead of returning nothing, and the
+memory store's item ids could go down, or be missing. Three tests kill
+them: the memory store now has the two tests the Postgres store has
+("a token never saved has no cart", "item ids are whole numbers, one
+after another"), and the Postgres store has the first one too.

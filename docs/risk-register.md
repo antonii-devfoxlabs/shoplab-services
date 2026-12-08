@@ -7,11 +7,11 @@ the list.
 
 ## The scale
 
-| Score | Likelihood: will this bug happen?   | Impact: if it reaches customers, how bad is it? |
-| ----- | ----------------------------------- | ----------------------------------------------- |
-| 1     | Unlikely: small, stable code        | Small: an annoyance, nothing lost               |
-| 2     | Possible: a seam or moving code     | Serious: a feature lost, sales go on            |
-| 3     | Likely: new, busy, or failed before | Severe: no sales, or wrong money                |
+| Score | Likelihood: will this bug happen?                   | Impact: if it reaches customers, how bad is it? |
+| ----- | --------------------------------------------------- | ----------------------------------------------- |
+| 1     | Unlikely: small code that rarely changes            | Small: an annoyance, nothing lost               |
+| 2     | Possible: a seam, or code that changes now and then | Serious: a feature lost, sales go on            |
+| 3     | Likely: new code, weekly changes, or bugs before    | Severe: no sales, or wrong money                |
 
 The risk's score is likelihood times impact, from 1 to 9.
 
@@ -20,15 +20,15 @@ services has been seen to fail when the risk happens.
 
 ## The risks
 
-| Risk                   | What goes wrong                                                  | Story | Likelihood | Impact | Score | Covered by                                       |
-| ---------------------- | ---------------------------------------------------------------- | ----- | ---------- | ------ | ----- | ------------------------------------------------ |
-| Price unit             | The cart reads a product's price from the catalogue in euros     | SL-4  | 2          | 3      | 6     | Cart integration: Desk Mat's name and price      |
-| Gateway cookie         | The gateway does not pass the cart's cookie on to the cart       | SL-4  | 2          | 3      | 6     | Nothing here; only the Level 1 cart API tests    |
-| Categories via gateway | A request for the categories does not reach the catalogue        | SL-3  | 2          | 2      | 4     | Nothing                                          |
-| Delivery price         | A delivery method costs the wrong amount                         | SL-6  | 1          | 3      | 3     | Pricing unit tests: courier, post, pickup point  |
-| Cart memory            | The cart service forgets a visitor's cart between requests       | SL-4  | 1          | 3      | 3     | Cart integration: the cart is kept by its cookie |
-| Out of stock           | A product out of stock goes into the cart                        | SL-3  | 1          | 2      | 2     | Cart integration: out of stock is refused        |
-| Outage error           | A service does not answer, and the gateway's answer is not a 502 | —     | 2          | 1      | 2     | Nothing                                          |
+| Risk           | What goes wrong                                                  | Story | Likelihood | Impact | Score | Covered by                                       |
+| -------------- | ---------------------------------------------------------------- | ----- | ---------- | ------ | ----- | ------------------------------------------------ |
+| Price unit     | The cart reads a product's price from the catalogue in euros     | SL-4  | 2          | 3      | 6     | Cart integration: Desk Mat's name and price      |
+| Gateway cookie | The gateway does not pass the cart's cookie on to the cart       | SL-4  | 2          | 3      | 6     | Nothing here; only the Level 1 cart API tests    |
+| Category route | A request for the categories does not reach the catalogue        | SL-3  | 2          | 2      | 4     | Nothing                                          |
+| Delivery price | A delivery method costs the wrong amount                         | SL-6  | 1          | 3      | 3     | Pricing unit tests: courier, post, pickup point  |
+| Cart memory    | The cart service forgets a visitor's cart between requests       | SL-4  | 1          | 3      | 3     | Cart integration: the cart is kept by its cookie |
+| Out of stock   | A product out of stock goes into the cart                        | SL-3  | 1          | 2      | 2     | Cart integration: out of stock is refused        |
+| Outage error   | A service does not answer, and the gateway's answer is not a 502 | —     | 2          | 1      | 2     | Nothing                                          |
 
 ## The automation backlog
 
@@ -37,7 +37,7 @@ cheaper test goes first. The line is the time there is: two new tests.
 
 1. **Gateway cookie** (6): an integration test that sends the cart's
    cookie back through the gateway.
-2. **Categories via gateway** (4): an integration test that asks the
+2. **Category route** (4): an integration test that asks the
    gateway for the categories.
 
 Below the line, accepted for now and scored again when something

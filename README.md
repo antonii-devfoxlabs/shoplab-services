@@ -1,0 +1,92 @@
+# ShopLab services
+
+ShopLab as a product made of several small services, for **Automation
+QA from Zero**, Level 2, a devfoxlabs course. Level 1's suite tests
+ShopLab from the outside, through the browser and the API. Level 2
+also needs the shop's code: to test one rule alone, one service
+alone, and two services together. This repository is that code.
+
+The services follow ShopLab build 1.0's documented behaviour: its
+stories on `/docs/requirements` and its API on `/docs/api` at
+<https://shoplab-beige.vercel.app>. They are written small, so that
+you can read every one of them.
+
+## What is here
+
+| Path                 | What                                                       | Port |
+| -------------------- | ---------------------------------------------------------- | ---- |
+| `packages/pricing`   | The price rules: subtotal, promo codes, delivery (SL-5, 6) | —    |
+| `packages/http`      | What every service needs to answer HTTP with JSON          | —    |
+| `services/catalogue` | Products and categories: `/api/v1/products`, `/categories` | 3571 |
+| `services/cart`      | A visitor's cart: `/api/v1/cart`; asks the catalogue       | 3572 |
+| `services/gateway`   | One address for the whole API; passes each request on      | 3570 |
+| `docker-compose.yml` | Starts the three services, each in its own container       |      |
+| `vitest.config.ts`   | The tests by level: `unit`, `service`, `integration`       |      |
+
+Ports 3570 to 3579 belong to these services. Later lessons add more of
+the shop in this range.
+
+## The tests, by level
+
+| Level         | Where                                   | What one test runs                 |
+| ------------- | --------------------------------------- | ---------------------------------- |
+| `unit`        | `packages/*/src`, `services/*/src`      | One rule, alone: a function        |
+| `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP             |
+| `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together |
+
+The end-to-end tests are your Level 1 suite, `shoplab-suite`. Its API
+tests run against these services too: start them, then run the suite
+with `SHOPLAB_URL=http://localhost:3570`.
+
+## Run it
+
+Node.js 24 (`nvm use`), which runs TypeScript files as they are.
+
+```bash
+npm install
+```
+
+Every check, as the pipeline runs it:
+
+```bash
+npm run check
+```
+
+One level of tests:
+
+```bash
+npx vitest run --project unit
+```
+
+The services, each in its own container (Docker Desktop, or Docker
+Engine on Linux):
+
+```bash
+docker compose up --build --wait
+```
+
+Then the API answers at <http://localhost:3570/api/v1/products/10>.
+Stop the services with:
+
+```bash
+docker compose down
+```
+
+Without Docker, start each service in its own terminal:
+
+```bash
+node services/catalogue/src/main.ts
+```
+
+```bash
+node services/cart/src/main.ts
+```
+
+```bash
+node services/gateway/src/main.ts
+```
+
+## Tags
+
+Each module of Level 2 ends on a tag: `l2-m01` after Module 1,
+`l2-m02` after Module 2. A lesson shows the code as it is at its tag.

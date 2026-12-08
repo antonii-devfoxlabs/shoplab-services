@@ -1,0 +1,45 @@
+# The shop's services, each in its own container. Start them with
+# `docker compose up --build --wait`; the API is then at
+# http://localhost:3570/api/v1, as ShopLab's is at /api/v1.
+services:
+  catalogue:
+    build: .
+    command: ["node", "services/catalogue/src/main.ts"]
+    environment:
+      PORT: "3571"
+    ports: ["3571:3571"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3571/health"]
+      interval: 2s
+      retries: 15
+
+  cart:
+    build: .
+    command: ["node", "services/cart/src/main.ts"]
+    environment:
+      PORT: "3572"
+      CATALOGUE_URL: http://catalogue:3571
+    ports: ["3572:3572"]
+    depends_on:
+      catalogue:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3572/health"]
+      interval: 2s
+      retries: 15
+
+  gateway:
+    build: .
+    command: ["node", "services/gateway/src/main.ts"]
+    environment:
+      PORT: "3570"
+      CATALOGUE_URL: http://catalogue:3571
+      CART_URL: http://cart:3572
+    ports: ["3570:3570"]
+    depends_on:
+      cart:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3570/health"]
+      interval: 2s
+      retries: 15

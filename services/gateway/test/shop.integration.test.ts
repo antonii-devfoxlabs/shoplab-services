@@ -1,0 +1,48 @@
+// Integration tests of the whole shop API: the gateway, the catalogue
+// and the cart, all started for the run, called at one address as the
+// Level 1 suite calls ShopLab
+
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { close, listen } from "../../../packages/http/src/http.ts";
+import { cartServer } from "../../cart/src/server.ts";
+import { catalogueServer } from "../../catalogue/src/server.ts";
+import { gatewayServer } from "../src/server.ts";
+
+const catalogue = catalogueServer();
+let cart: ReturnType<typeof cartServer>;
+let gateway: ReturnType<typeof gatewayServer>;
+let shopUrl = "";
+
+beforeAll(async () => {
+  const catalogueUrl = await listen(catalogue, 0);
+  cart = cartServer(catalogueUrl);
+  const cartUrl = await listen(cart, 0);
+  gateway = gatewayServer({ catalogueUrl, cartUrl });
+  shopUrl = await listen(gateway, 0);
+});
+
+afterAll(async () => {
+  await close(gateway);
+  await close(cart);
+  await close(catalogue);
+});
+
+describe("the shop API through the gateway", () => {
+  test("the products and the cart answer at one address", async () => {
+    const product = await fetch(`${shopUrl}/api/v1/products/11`);
+    expect((await product.json()).name).toBe("Desk Mat");
+
+    const added = await fetch(`${shopUrl}/api/v1/cart/items`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ productId: 11, quantity: 1 }),
+    });
+    expect(added.status).toBe(201);
+    expect(added.headers.get("set-cookie")).toContain("shoplab_cart=");
+  });
+
+  test("a path no service owns is a 404", async () => {
+    const response = await fetch(`${shopUrl}/api/v1/wishlist`);
+    expect(response.status).toBe(404);
+  });
+});

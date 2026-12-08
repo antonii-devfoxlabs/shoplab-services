@@ -1,0 +1,47 @@
+# Runs every check on GitHub after every push to main and on every
+# pull request: the code checks and the tests by level, then the
+# services started in their containers, as a learner starts them
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # A Run workflow button on the Actions tab, to run it by hand
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install the packages
+        run: npm ci
+
+      - name: Check the code and run the tests
+        run: npm run check
+
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Start the services
+        run: docker compose up --build --wait
+
+      - name: Ask the gateway for a product
+        run: curl --fail --silent http://localhost:3570/api/v1/products/10
+
+      - name: Stop the services
+        if: ${{ !cancelled() }}
+        run: docker compose down

@@ -1,0 +1,86 @@
+// The gateway: one address for the whole shop's API. It passes each
+// request to the service that owns the path, so a client (the Level 1
+// suite, for one) needs to know only one address.
+
+import { createServer, type IncomingMessage } from "node:http";
+
+export type Routes = { catalogueUrl: string; cartUrl: string };
+
+function serviceFor(path: string, routes: Routes): string | undefined {
+  if (path === "/health") {
+    return undefined;
+  }
+  if (
+    path.startsWith("/api/v1/products") ||
+    path.startsWith("/api/v1/categories")
+  ) {
+    return routes.catalogueUrl;
+  }
+  if (path.startsWith("/api/v1/cart")) {
+    return routes.cartUrl;
+  }
+  return undefined;
+}
+
+async function readBody(request: IncomingMessage): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) {
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
+export function gatewayServer(routes: Routes) {
+  return createServer(async (request, response) => {
+    const path = request.url ?? "/";
+    if (path === "/health") {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ status: "ok" }));
+      return;
+    }
+    const service = serviceFor(path, routes);
+    if (service === undefined) {
+      response.writeHead(404, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          error: {
+            code: "not_found",
+            message: "There is nothing at this address",
+          },
+        }),
+      );
+      return;
+    }
+    const body = await readBody(request);
+    try {
+      const answer = await fetch(`${service}${path}`, {
+        method: request.method,
+        headers: {
+          "content-type": request.headers["content-type"] ?? "",
+          cookie: request.headers.cookie ?? "",
+        },
+        body: body.length === 0 ? undefined : new Uint8Array(body),
+      });
+      const headers: Record<string, string> = {
+        "content-type":
+          answer.headers.get("content-type") ?? "application/json",
+      };
+      const setCookie = answer.headers.get("set-cookie");
+      if (setCookie !== null) {
+        headers["set-cookie"] = setCookie;
+      }
+      response.writeHead(answer.status, headers);
+      response.end(Buffer.from(await answer.arrayBuffer()));
+    } catch {
+      response.writeHead(502, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          error: {
+            code: "service_unavailable",
+            message: "A service of the shop did not answer",
+          },
+        }),
+      );
+    }
+  });
+}

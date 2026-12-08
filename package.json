@@ -6,7 +6,7 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "check:code": "tsc --noEmit && prettier --check .",
-    "check": "npm run check:code && vitest run"
+    "check": "npm run check:code && vitest run --coverage"
   },
   "devDependencies": {
     "@pact-foundation/pact": "17.1.4",
@@ -17,6 +17,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "playwright": "1.65.1",
     "prettier": "3.10.2",
     "testcontainers": "12.2.2",

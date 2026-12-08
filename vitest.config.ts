@@ -4,6 +4,17 @@ import { defineConfig } from "vitest/config";
 // The tests by level. `npx vitest run --project unit` runs one level.
 export default defineConfig({
   test: {
+    // `npx vitest run --coverage` counts which code the tests ran
+    coverage: {
+      provider: "v8",
+      // Every source file, so a file no test loads counts as 0%
+      include: ["packages/*/src/**", "services/*/src/**"],
+      // main.ts only starts a service: the containers job runs it
+      exclude: ["**/*.test.ts", "**/*.test.tsx", "services/*/src/main.ts"],
+      // A floor at today's numbers: the run fails if any falls below.
+      // Raise it when they rise; never lower it to pass a run.
+      thresholds: { statements: 84, branches: 72, functions: 94, lines: 84 },
+    },
     projects: [
       {
         test: {

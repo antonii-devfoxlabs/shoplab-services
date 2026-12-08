@@ -3,7 +3,7 @@
 // Level 1 suite calls ShopLab
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { close, listen } from "../../../packages/http/src/http.ts";
+import { close, listen, serve } from "../../../packages/http/src/http.ts";
 import { cartServer } from "../../cart/src/server.ts";
 import { catalogueServer } from "../../catalogue/src/server.ts";
 import { gatewayServer } from "../src/server.ts";
@@ -55,4 +55,35 @@ describe("the shop API through the gateway", () => {
       },
     });
   });
+});
+
+describe("a service that does not answer", () => {
+  test(
+    "the gateway gives up after its time limit",
+    { tags: ["SV-1"] },
+    async () => {
+      // A stand-in catalogue: it takes the request and never answers
+      const silentCatalogue = serve(() => new Promise(() => {}));
+      const catalogueUrl = await listen(silentCatalogue, 0);
+      // A time limit of 200 ms, so the test does not wait 10 seconds
+      const gatewayAlone = gatewayServer(
+        { catalogueUrl, cartUrl: catalogueUrl },
+        200,
+      );
+      const gatewayUrl = await listen(gatewayAlone, 0);
+
+      const response = await fetch(`${gatewayUrl}/api/v1/products/11`);
+
+      expect(response.status).toBe(504);
+      expect(await response.json()).toEqual({
+        error: {
+          code: "service_timeout",
+          message: "A service of the shop took too long to answer",
+        },
+      });
+      silentCatalogue.closeAllConnections();
+      await close(silentCatalogue);
+      await close(gatewayAlone);
+    },
+  );
 });

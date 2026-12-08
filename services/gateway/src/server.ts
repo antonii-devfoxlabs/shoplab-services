@@ -27,7 +27,13 @@ async function readBody(request: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-export function gatewayServer(routes: Routes) {
+// How long the gateway waits for a service to answer before it gives up
+const defaultTimeLimitMs = 10_000;
+
+export function gatewayServer(
+  routes: Routes,
+  timeLimitMs = defaultTimeLimitMs,
+) {
   return createServer(async (request, response) => {
     const path = request.url ?? "/";
     if (path === "/health") {
@@ -59,6 +65,7 @@ export function gatewayServer(routes: Routes) {
           cookie: request.headers.cookie ?? "",
         },
         body: body.length === 0 ? undefined : new Uint8Array(body),
+        signal: AbortSignal.timeout(timeLimitMs),
       });
       const headers: Record<string, string> = {
         "content-type":
@@ -70,7 +77,22 @@ export function gatewayServer(routes: Routes) {
       }
       response.writeHead(answer.status, headers);
       response.end(Buffer.from(await answer.arrayBuffer()));
-    } catch {
+    } catch (problem) {
+      if (
+        problem instanceof DOMException &&
+        problem.name === "TimeoutError"
+      ) {
+        response.writeHead(504, { "content-type": "application/json" });
+        response.end(
+          JSON.stringify({
+            error: {
+              code: "service_timeout",
+              message: "A service of the shop took too long to answer",
+            },
+          }),
+        );
+        return;
+      }
       response.writeHead(502, { "content-type": "application/json" });
       response.end(
         JSON.stringify({

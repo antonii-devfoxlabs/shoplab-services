@@ -24,7 +24,7 @@ services has been seen to fail when the risk happens.
 | -------------- | --------------------------------------------------------------------------- | ----------- | ---------- | ------ | ----- | --------------------------------------------------------------------------------------------------------------- |
 | Price unit     | The cart reads a product's price from the catalogue in euros                | SL-4        | 2          | 3      | 6     | Cart service: euros become cents; catalogue service: prices in euros; cart integration: WELCOME10 takes 10% off |
 | Gateway cookie | The gateway does not pass the cart's cookie on to the cart                  | SL-4        | 2          | 3      | 6     | Nothing here; only the Level 1 cart API tests                                                                   |
-| Slow service   | A service takes a request and never answers; the gateway waits five minutes | SV-1        | 2          | 3      | 6     | Nothing                                                                                                         |
+| Slow service   | A service takes a request and never answers; the gateway waits five minutes | SV-1        | 2          | 3      | 6     | Gateway integration: a service that does not answer gets a 504 after the time limit                             |
 | Category route | A request for the categories does not reach the catalogue                   | SL-3        | 2          | 2      | 4     | Nothing                                                                                                         |
 | Seam drift     | The catalogue drops or renames a field the cart reads                       | SL-4        | 2          | 2      | 4     | Contract cart–catalogue: the catalogue answers the cart's pact                                                  |
 | Database types | The cart reads a value from Postgres as another type (bigint as text)       | SL-4        | 2          | 2      | 4     | Cart database: item ids are whole numbers                                                                       |
@@ -36,13 +36,13 @@ services has been seen to fail when the risk happens.
 ## Risk coverage
 
 Risk coverage counts the risks above that are covered, each weighed by
-its score. Six of the ten risks are covered: 22 of their 40 points,
-or 55%. The 18 points left are the gateway's four risks.
+its score. Seven of the ten risks are covered: 28 of their 40 points,
+or 70%. The 12 points left are the gateway's three other risks.
 
-Code coverage cannot show this. The gateway's lines run 84% in the
-tests (`npx vitest run --coverage`), and none of its risks is covered:
-a line counts as covered when a test runs it, not when a test would
-fail if it were wrong.
+Code coverage cannot show this. The gateway's lines run 86% in the
+tests (`npx vitest run --coverage`), and one of its four risks is
+covered: a line counts as covered when a test runs it, not when a
+test would fail if it were wrong.
 
 ## How the tests themselves are checked
 
@@ -54,8 +54,10 @@ fail if it were wrong.
   reason written beside it (`// Stryker disable next-line …`).
 - **Fault injection** breaks the world around the code instead:
   `docker compose stop catalogue` (the gateway answers 502 at once)
-  and `docker compose pause catalogue` (the gateway waits five
+  and `docker compose pause catalogue` (the gateway waited five
   minutes). The second one found Slow service, which no list held.
+  The gateway now has a time limit (SV-1), with its test: it answers
+  504 after 10 seconds.
 
 ## The automation backlog
 
@@ -64,12 +66,10 @@ cheaper test goes first. The line is the time there is: two new tests.
 
 1. **Gateway cookie** (6): an integration test that sends the cart's
    cookie back through the gateway.
-2. **Slow service** (6): a time limit in the gateway, and an
-   integration test with a stand-in service that never answers.
+2. **Category route** (4): an integration test that asks the
+   gateway for the categories.
 
 Below the line, accepted for now and scored again when something
 changes:
 
-3. **Category route** (4): an integration test that asks the
-   gateway for the categories.
-4. **Outage error** (2): an integration test with one service stopped.
+3. **Outage error** (2): an integration test with one service stopped.

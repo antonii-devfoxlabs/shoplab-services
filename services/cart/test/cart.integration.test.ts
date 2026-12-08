@@ -58,16 +58,9 @@ describe("the cart with the catalogue", () => {
     });
   });
 
-  test("a product out of stock is refused", async () => {
-    const send = visitor();
-    const response = await send("/api/v1/cart/items", "POST", {
-      productId: 21,
-      quantity: 1,
-    });
-    expect(response.status).toBe(409);
-    const body = await response.json();
-    expect(body.error.code).toBe("out_of_stock");
-  });
+  // A product out of stock is refused: checked by the cart's service
+  // tests with a stub catalogue, so that it does not depend on what the
+  // real catalogue has in stock
 
   test("the cart is kept between requests by its cookie", async () => {
     const send = visitor();

@@ -101,6 +101,27 @@ node services/cart/src/main.ts
 node services/gateway/src/main.ts
 ```
 
+## Coverage
+
+`npm run check` also measures **code coverage**: which statements,
+branches, functions and lines of `packages/*/src` and `services/*/src`
+the tests ran (`@vitest/coverage-v8`). It prints a table, and writes a
+report you can open in a browser to `coverage/index.html`. To measure
+without the code checks:
+
+```bash
+npx vitest run --coverage
+```
+
+Measure the whole run, every level. One level alone runs far less of
+the code and falls below the floor.
+
+The floor (`thresholds` in `vitest.config.ts`) is today's numbers,
+rounded down. A run below it fails. It catches code that stopped being
+run, such as a deleted test. It cannot tell whether a test checks what
+the code did: a line counts as covered as soon as any test runs it.
+`docs/risk-register.md` says which risks the tests really cover.
+
 ## Contracts
 
 The cart reads products from the catalogue. Their agreement is a

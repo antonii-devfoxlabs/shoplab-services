@@ -32,6 +32,17 @@ services has been seen to fail when the risk happens.
 | Out of stock   | A product out of stock goes into the cart                             | SL-3  | 1          | 2      | 2     | Cart service, with a stub catalogue: out of stock is refused                                                    |
 | Outage error   | A service does not answer, and the gateway's answer is not a 502      | —     | 2          | 1      | 2     | Nothing                                                                                                         |
 
+## Risk coverage
+
+Risk coverage counts the risks above that are covered, each weighed by
+its score. Six of the nine risks are covered: 22 of their 34 points,
+or 65%. The 12 points left are the gateway's three risks.
+
+Code coverage cannot show this. The gateway's lines run 82% in the
+tests (`npx vitest run --coverage`), and none of its risks is covered:
+a line counts as covered when a test runs it, not when a test would
+fail if it were wrong.
+
 ## The automation backlog
 
 The risks no test covers, riskiest first. When two scores tie, the

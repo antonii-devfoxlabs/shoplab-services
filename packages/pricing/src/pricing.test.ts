@@ -7,7 +7,7 @@ import {
   subtotalCents,
 } from "./pricing.ts";
 
-describe("the subtotal", () => {
+describe("the subtotal", { tags: ["SL-4"] }, () => {
   test("adds every line's price times its quantity", () => {
     const lines = [
       { unitPriceCents: 999, quantity: 2 },
@@ -21,7 +21,7 @@ describe("the subtotal", () => {
   });
 });
 
-describe("the discount", () => {
+describe("the discount", { tags: ["SL-5"] }, () => {
   test("WELCOME10 takes 10% off the goods", () => {
     expect(discountCents(4000, "WELCOME10")).toBe(400);
   });
@@ -31,7 +31,7 @@ describe("the discount", () => {
   });
 });
 
-describe("delivery", () => {
+describe("delivery", { tags: ["SL-6"] }, () => {
   test("by courier costs 4.99", () => {
     expect(deliveryCents(2000, "courier", null)).toBe(499);
   });
@@ -45,7 +45,7 @@ describe("delivery", () => {
     expect(deliveryCents(6000, "courier", null)).toBe(0);
   });
 
-  test("is free with FREESHIP", () => {
+  test("is free with FREESHIP", { tags: ["SL-5"] }, () => {
     expect(deliveryCents(2000, "courier", "FREESHIP")).toBe(0);
   });
 
@@ -54,7 +54,7 @@ describe("delivery", () => {
   });
 });
 
-describe("a promo code", () => {
+describe("a promo code", { tags: ["SL-5"] }, () => {
   test("WELCOME10 is accepted", () => {
     expect(checkPromoCode("WELCOME10", "2026-12-08")).toEqual({
       accepted: true,
@@ -70,7 +70,7 @@ describe("a promo code", () => {
   });
 });
 
-describe("the price of a cart", () => {
+describe("the price of a cart", { tags: ["SL-4", "SL-6"] }, () => {
   test("a Desk Mat by courier costs 22.00 plus 4.99", () => {
     const lines = [{ unitPriceCents: 2200, quantity: 1 }];
     expect(priceCart(lines, "courier", null)).toEqual({
@@ -81,14 +81,18 @@ describe("the price of a cart", () => {
     });
   });
 
-  test("counts free delivery from the goods after the discount", () => {
-    // 50.00 of goods, 5.00 off: 45.00 is under the threshold
-    const lines = [{ unitPriceCents: 5000, quantity: 1 }];
-    expect(priceCart(lines, "courier", "WELCOME10")).toEqual({
-      subtotalCents: 5000,
-      discountCents: 500,
-      deliveryCents: 499,
-      totalCents: 4999,
-    });
-  });
+  test(
+    "counts free delivery from the goods after the discount",
+    { tags: ["SL-5"] },
+    () => {
+      // 50.00 of goods, 5.00 off: 45.00 is under the threshold
+      const lines = [{ unitPriceCents: 5000, quantity: 1 }];
+      expect(priceCart(lines, "courier", "WELCOME10")).toEqual({
+        subtotalCents: 5000,
+        discountCents: 500,
+        deliveryCents: 499,
+        totalCents: 4999,
+      });
+    },
+  );
 });

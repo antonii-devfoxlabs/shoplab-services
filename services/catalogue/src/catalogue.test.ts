@@ -10,7 +10,7 @@ function query(text: string) {
   return result;
 }
 
-describe("finding products", () => {
+describe("finding products", { tags: ["SL-3"] }, () => {
   test("the first page holds 12 of the 37 products, by name", () => {
     const page = findProducts(products, query(""));
     expect(page.total).toBe(37);
@@ -43,7 +43,7 @@ describe("finding products", () => {
   });
 });
 
-describe("reading the query", () => {
+describe("reading the query", { tags: ["SL-3"] }, () => {
   test("an unknown sort order is refused", () => {
     expect(readProductQuery(new URLSearchParams("sort=newest"))).toEqual({
       problem: "sort must be name-asc, price-asc or price-desc",

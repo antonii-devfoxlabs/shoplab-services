@@ -140,6 +140,14 @@ when the file in the repository differs from the one the cart's test
 writes. Pact's usage statistics are turned off here (`PACT_DO_NOT_TRACK`
 in `vitest.config.ts`, `scarfSettings` in `package.json`).
 
+## Requirements
+
+`docs/requirements.md` says what the services must do: ShopLab's
+stories they build, and three requirements of their own (SV-1 to
+SV-3). Each test names the requirement it checks in its `tags`, so
+`npx vitest list --tagsFilter=SL-4` lists the tests of one
+requirement.
+
 ## Mutation testing
 
 A test that never fails proves nothing. Mutation testing checks the

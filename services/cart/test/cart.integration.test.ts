@@ -47,22 +47,36 @@ describe("the cart with the catalogue", () => {
   // tests with a stub catalogue, so that it does not depend on what the
   // real catalogue has in stock
 
-  test("the cart is kept between requests by its cookie", async () => {
-    const send = visitor();
-    await send("/api/v1/cart/items", "POST", { productId: 10, quantity: 2 });
-    const response = await send("/api/v1/cart");
-    const body = await response.json();
-    expect(body.cart.itemCount).toBe(2);
-  });
+  test(
+    "the cart is kept between requests by its cookie",
+    { tags: ["SL-4"] },
+    async () => {
+      const send = visitor();
+      await send("/api/v1/cart/items", "POST", {
+        productId: 10,
+        quantity: 2,
+      });
+      const response = await send("/api/v1/cart");
+      const body = await response.json();
+      expect(body.cart.itemCount).toBe(2);
+    },
+  );
 
-  test("WELCOME10 takes 10% off the goods in the cart", async () => {
-    const send = visitor();
-    await send("/api/v1/cart/items", "POST", { productId: 13, quantity: 1 });
-    const response = await send("/api/v1/cart/promo", "POST", {
-      code: "WELCOME10",
-    });
-    expect(response.status).toBe(200);
-    const body = await response.json();
-    expect(body.cart.price.discountCents).toBe(500);
-  });
+  test(
+    "WELCOME10 takes 10% off the goods in the cart",
+    { tags: ["SL-5"] },
+    async () => {
+      const send = visitor();
+      await send("/api/v1/cart/items", "POST", {
+        productId: 13,
+        quantity: 1,
+      });
+      const response = await send("/api/v1/cart/promo", "POST", {
+        code: "WELCOME10",
+      });
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.cart.price.discountCents).toBe(500);
+    },
+  );
 });

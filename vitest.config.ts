@@ -4,6 +4,18 @@ import { defineConfig } from "vitest/config";
 // The tests by level. `npx vitest run --project unit` runs one level.
 export default defineConfig({
   test: {
+    // The requirement each test checks: a story of ShopLab's
+    // /docs/requirements, or one of docs/requirements.md here. A test
+    // names it in `tags`; a name not listed below fails the run.
+    tags: [
+      { name: "SL-3", description: "Browse the catalogue" },
+      { name: "SL-4", description: "Cart" },
+      { name: "SL-5", description: "Promo codes" },
+      { name: "SL-6", description: "Delivery prices" },
+      { name: "SV-1", description: "A service that is too slow" },
+      { name: "SV-2", description: "An address no service owns" },
+      { name: "SV-3", description: "A service that is down" },
+    ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {
       provider: "v8",

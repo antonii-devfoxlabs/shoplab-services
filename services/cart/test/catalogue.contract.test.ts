@@ -17,41 +17,45 @@ const pact = new PactV4({
   logLevel: "warn",
 });
 
-describe("the cart, as a consumer of the catalogue", () => {
-  test("reads a product's name, picture, price and stock", async () => {
-    await pact
-      .addInteraction()
-      .given("Desk Mat is in the catalogue")
-      .uponReceiving("a request for one product")
-      .withRequest("GET", "/api/v1/products/11")
-      .willRespondWith(200, (response) => {
-        // Only the fields the cart reads. like() asks for the same
-        // type, not the same value.
-        response.jsonBody(
-          like({
-            id: 11,
-            slug: "desk-mat",
-            name: "Desk Mat",
-            price: 22,
-            inStock: true,
-            imageUrl: "/images/products/desk-mat.svg",
-          }),
-        );
-      })
-      .executeTest(async (catalogue) => {
-        const lookup = await fetchProduct(catalogue.url, 11);
+describe(
+  "the cart, as a consumer of the catalogue",
+  { tags: ["SL-4"] },
+  () => {
+    test("reads a product's name, picture, price and stock", async () => {
+      await pact
+        .addInteraction()
+        .given("Desk Mat is in the catalogue")
+        .uponReceiving("a request for one product")
+        .withRequest("GET", "/api/v1/products/11")
+        .willRespondWith(200, (response) => {
+          // Only the fields the cart reads. like() asks for the same
+          // type, not the same value.
+          response.jsonBody(
+            like({
+              id: 11,
+              slug: "desk-mat",
+              name: "Desk Mat",
+              price: 22,
+              inStock: true,
+              imageUrl: "/images/products/desk-mat.svg",
+            }),
+          );
+        })
+        .executeTest(async (catalogue) => {
+          const lookup = await fetchProduct(catalogue.url, 11);
 
-        expect(lookup).toEqual({
-          found: true,
-          inStock: true,
-          product: {
-            id: 11,
-            slug: "desk-mat",
-            name: "Desk Mat",
-            imageUrl: "/images/products/desk-mat.svg",
-            unitPriceCents: 2200,
-          },
+          expect(lookup).toEqual({
+            found: true,
+            inStock: true,
+            product: {
+              id: 11,
+              slug: "desk-mat",
+              name: "Desk Mat",
+              imageUrl: "/images/products/desk-mat.svg",
+              unitPriceCents: 2200,
+            },
+          });
         });
-      });
-  });
-});
+    });
+  },
+);

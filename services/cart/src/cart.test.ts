@@ -24,7 +24,7 @@ function cartOf(change: ReturnType<typeof addProduct>): Cart {
   return change.cart;
 }
 
-describe("the cart", () => {
+describe("the cart", { tags: ["SL-4"] }, () => {
   test("adding a product makes a line with its quantity", () => {
     const cart = cartOf(addProduct(emptyCart(), deskMat, 2, 1));
     expect(cart.lines).toEqual([

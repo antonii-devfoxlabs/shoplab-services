@@ -45,7 +45,7 @@ const deskMatCart: Cart = {
   promoCode: "WELCOME10",
 };
 
-describe("the cart store in Postgres", () => {
+describe("the cart store in Postgres", { tags: ["SL-4"] }, () => {
   test("a cart outlives the service that saved it", async () => {
     await postgresCartStore(pool).save("token-of-ana", deskMatCart);
 

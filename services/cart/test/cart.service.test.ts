@@ -82,7 +82,7 @@ async function cartWith(catalogue: CatalogueStandIn) {
 }
 
 describe("the cart service", () => {
-  test("a product out of stock is refused", async () => {
+  test("a product out of stock is refused", { tags: ["SL-3"] }, async () => {
     // A stub: the same answer, whatever the cart asks
     const addToCart = await cartWith(() => json(200, seedBox));
 
@@ -92,13 +92,17 @@ describe("the cart service", () => {
     expect((await response.json()).error.code).toBe("out_of_stock");
   });
 
-  test("a price in euros becomes a line in cents", async () => {
-    const addToCart = await cartWith(fakeCatalogue([deskMat, seedBox]));
+  test(
+    "a price in euros becomes a line in cents",
+    { tags: ["SL-4"] },
+    async () => {
+      const addToCart = await cartWith(fakeCatalogue([deskMat, seedBox]));
 
-    const response = await addToCart(11);
+      const response = await addToCart(11);
 
-    expect(response.status).toBe(201);
-    const body = await response.json();
-    expect(body.cart.lines[0].unitPriceCents).toBe(2200);
-  });
+      expect(response.status).toBe(201);
+      const body = await response.json();
+      expect(body.cart.lines[0].unitPriceCents).toBe(2200);
+    },
+  );
 });

@@ -28,20 +28,24 @@ afterAll(async () => {
 });
 
 describe("the shop API through the gateway", () => {
-  test("the products and the cart answer at one address", async () => {
-    const product = await fetch(`${shopUrl}/api/v1/products/11`);
-    expect((await product.json()).name).toBe("Desk Mat");
+  test(
+    "the products and the cart answer at one address",
+    { tags: ["SL-3", "SL-4"] },
+    async () => {
+      const product = await fetch(`${shopUrl}/api/v1/products/11`);
+      expect((await product.json()).name).toBe("Desk Mat");
 
-    const added = await fetch(`${shopUrl}/api/v1/cart/items`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ productId: 11, quantity: 1 }),
-    });
-    expect(added.status).toBe(201);
-    expect(added.headers.get("set-cookie")).toContain("shoplab_cart=");
-  });
+      const added = await fetch(`${shopUrl}/api/v1/cart/items`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productId: 11, quantity: 1 }),
+      });
+      expect(added.status).toBe(201);
+      expect(added.headers.get("set-cookie")).toContain("shoplab_cart=");
+    },
+  );
 
-  test("a path no service owns is a 404", async () => {
+  test("a path no service owns is a 404", { tags: ["SV-2"] }, async () => {
     const response = await fetch(`${shopUrl}/api/v1/wishlist`);
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({

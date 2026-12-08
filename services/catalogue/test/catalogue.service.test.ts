@@ -16,7 +16,7 @@ afterAll(async () => {
   await close(server);
 });
 
-describe("the catalogue service", () => {
+describe("the catalogue service", { tags: ["SL-3"] }, () => {
   test("returns Cable Organizer as the documentation shows it", async () => {
     const response = await fetch(`${catalogueUrl}/api/v1/products/10`);
     expect(response.status).toBe(200);

@@ -12,7 +12,7 @@ const deskMatLine: CartTableLine = {
   lineTotalCents: 4400,
 };
 
-test("a line shows its total in euros", async () => {
+test("a line shows its total in euros", { tags: ["SL-4"] }, async () => {
   const screen = await render(
     <CartTable lines={[deskMatLine]} onChangeQuantity={() => {}} />,
   );
@@ -22,7 +22,7 @@ test("a line shows its total in euros", async () => {
     .toHaveTextContent("€44.00");
 });
 
-test("Update passes on the quantity typed", async () => {
+test("Update passes on the quantity typed", { tags: ["SL-4"] }, async () => {
   // Every call the component makes, written down
   const changes: number[][] = [];
   const screen = await render(

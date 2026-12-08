@@ -19,7 +19,7 @@ afterAll(async () => {
   await close(server);
 });
 
-describe("the catalogue, as the cart's provider", () => {
+describe("the catalogue, as the cart's provider", { tags: ["SL-4"] }, () => {
   test("answers every request in the cart's pact", async () => {
     await new Verifier({
       provider: "catalogue",

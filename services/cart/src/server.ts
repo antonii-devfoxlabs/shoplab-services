@@ -1,5 +1,6 @@
 // The cart service: a visitor's cart over HTTP, found by the cookie
-// shoplab_cart. It asks the catalogue service for each product it adds.
+// shoplab_cart. It asks the catalogue service for each product it adds,
+// and keeps the carts in a CartStore.
 
 import { randomBytes } from "node:crypto";
 import type { IncomingMessage } from "node:http";
@@ -22,6 +23,7 @@ import {
   removeLine,
   type Cart,
 } from "./cart.ts";
+import { memoryCartStore, type CartStore } from "./cart-store.ts";
 import { fetchProduct } from "./catalogue-client.ts";
 
 const cookieName = "shoplab_cart";
@@ -67,10 +69,10 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function cartServer(catalogueUrl: string) {
-  const carts = new Map<string, Cart>();
-  let lastItemId = 0;
-
+export function cartServer(
+  catalogueUrl: string,
+  store: CartStore = memoryCartStore(),
+) {
   return serve(async (request) => {
     const url = new URL(request.url ?? "/", "http://cart");
     if (url.pathname === "/health") {
@@ -80,16 +82,18 @@ export function cartServer(catalogueUrl: string) {
     // A visitor without a cart cookie gets a new cart and the cookie
     let token = cookieToken(request);
     const headers: Record<string, string> = {};
-    if (token === undefined || !carts.has(token)) {
+    let cart = token === undefined ? undefined : await store.load(token);
+    if (token === undefined || cart === undefined) {
       token = randomBytes(18).toString("base64url");
-      carts.set(token, emptyCart());
+      cart = emptyCart();
+      await store.save(token, cart);
       headers["set-cookie"] =
         `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax`;
     }
-    const cart = carts.get(token) as Cart;
+    const cartToken = token;
 
-    const save = (status: number, changed: Cart): Reply => {
-      carts.set(token, changed);
+    const save = async (status: number, changed: Cart): Promise<Reply> => {
+      await store.save(cartToken, changed);
       return { status, body: cartBody(changed), headers };
     };
     const refuse = (reply: Reply): Reply => ({ ...reply, headers });
@@ -116,12 +120,11 @@ export function cartServer(catalogueUrl: string) {
         cart,
         lookup.product,
         quantity,
-        lastItemId + 1,
+        await store.nextItemId(),
       );
       if ("problem" in change) {
         return refuse(error(400, "invalid_quantity", change.problem));
       }
-      lastItemId += 1;
       return save(201, change.cart);
     }
 

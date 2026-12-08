@@ -2,6 +2,19 @@
 # `docker compose up --build --wait`; the API is then at
 # http://localhost:3570/api/v1, as ShopLab's is at /api/v1.
 services:
+  # The cart's database. Its data lives in the container: `docker compose
+  # down` removes the container, and every cart with it.
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: shoplab
+      POSTGRES_PASSWORD: shoplab
+      POSTGRES_DB: shoplab
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username", "shoplab"]
+      interval: 2s
+      retries: 15
+
   catalogue:
     build: .
     command: ["node", "services/catalogue/src/main.ts"]
@@ -19,9 +32,12 @@ services:
     environment:
       PORT: "3572"
       CATALOGUE_URL: http://catalogue:3571
+      DATABASE_URL: postgres://shoplab:shoplab@postgres:5432/shoplab
     ports: ["3572:3572"]
     depends_on:
       catalogue:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3572/health"]

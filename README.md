@@ -13,16 +13,16 @@ you can read every one of them.
 
 ## What is here
 
-| Path                 | What                                                       | Port |
-| -------------------- | ---------------------------------------------------------- | ---- |
-| `packages/pricing`   | The price rules: subtotal, promo codes, delivery (SL-5, 6) | —    |
-| `packages/http`      | What every service needs to answer HTTP with JSON          | —    |
-| `packages/ui`        | Parts of the shop's pages, as React components (SL-4)      | —    |
-| `services/catalogue` | Products and categories: `/api/v1/products`, `/categories` | 3571 |
-| `services/cart`      | A visitor's cart: `/api/v1/cart`; asks the catalogue       | 3572 |
-| `services/gateway`   | One address for the whole API; passes each request on      | 3570 |
-| `docker-compose.yml` | Starts the three services, each in its own container       |      |
-| `vitest.config.ts`   | The tests by level: `unit`, `component`, `service`, …      |      |
+| Path                 | What                                                        | Port |
+| -------------------- | ----------------------------------------------------------- | ---- |
+| `packages/pricing`   | The price rules: subtotal, promo codes, delivery (SL-5, 6)  | —    |
+| `packages/http`      | What every service needs to answer HTTP with JSON           | —    |
+| `packages/ui`        | Parts of the shop's pages, as React components (SL-4)       | —    |
+| `services/catalogue` | Products and categories: `/api/v1/products`, `/categories`  | 3571 |
+| `services/cart`      | A visitor's cart: `/api/v1/cart`; keeps carts in Postgres   | 3572 |
+| `services/gateway`   | One address for the whole API; passes each request on       | 3570 |
+| `docker-compose.yml` | Starts Postgres and the three services, each in a container |      |
+| `vitest.config.ts`   | The tests by level: `unit`, `component`, `service`, …       |      |
 
 Ports 3570 to 3579 belong to these services. Later lessons add more of
 the shop in this range.
@@ -34,6 +34,7 @@ the shop in this range.
 | `unit`        | `packages/*/src`, `services/*/src`      | One rule, alone: a function        |
 | `component`   | `packages/ui/src/*.test.tsx`            | One part of a page, in a browser   |
 | `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP             |
+| `database`    | `services/*/test/*.database.test.ts`    | One service's code, real Postgres  |
 | `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together |
 
 The end-to-end tests are your Level 1 suite, `shoplab-suite`. Its API
@@ -55,7 +56,10 @@ Playwright installs:
 npx playwright install chromium
 ```
 
-Every check, as the pipeline runs it:
+The `database` tests start Postgres in a container for the run, with
+[Testcontainers](https://node.testcontainers.org/), so they need Docker
+running (Docker Desktop, or Docker Engine on Linux). Every check, as the
+pipeline runs it:
 
 ```bash
 npm run check
@@ -81,7 +85,8 @@ Stop the services with:
 docker compose down
 ```
 
-Without Docker, start each service in its own terminal:
+Without Docker, start each service in its own terminal. With no
+`DATABASE_URL`, the cart keeps its carts in memory:
 
 ```bash
 node services/catalogue/src/main.ts

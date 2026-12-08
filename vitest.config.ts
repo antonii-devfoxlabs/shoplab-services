@@ -34,6 +34,14 @@ export default defineConfig({
         },
       },
       {
+        // One service's code against its real database, a Postgres
+        // started in a container for the run: needs Docker
+        test: {
+          name: "database",
+          include: ["services/*/test/**/*.database.test.ts"],
+        },
+      },
+      {
         test: {
           name: "integration",
           include: ["services/*/test/**/*.integration.test.ts"],

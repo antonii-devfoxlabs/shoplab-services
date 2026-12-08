@@ -1,3 +1,4 @@
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 // The tests by level. `npx vitest run --project unit` runs one level.
@@ -11,6 +12,19 @@ export default defineConfig({
             "packages/*/src/**/*.test.ts",
             "services/*/src/**/*.test.ts",
           ],
+        },
+      },
+      {
+        // One part of a page, drawn alone in a real browser
+        test: {
+          name: "component",
+          include: ["packages/ui/src/**/*.test.tsx"],
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            headless: true,
+            instances: [{ browser: "chromium" }],
+          },
         },
       },
       {

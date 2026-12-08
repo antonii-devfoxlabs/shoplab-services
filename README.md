@@ -17,11 +17,12 @@ you can read every one of them.
 | -------------------- | ---------------------------------------------------------- | ---- |
 | `packages/pricing`   | The price rules: subtotal, promo codes, delivery (SL-5, 6) | —    |
 | `packages/http`      | What every service needs to answer HTTP with JSON          | —    |
+| `packages/ui`        | Parts of the shop's pages, as React components (SL-4)      | —    |
 | `services/catalogue` | Products and categories: `/api/v1/products`, `/categories` | 3571 |
 | `services/cart`      | A visitor's cart: `/api/v1/cart`; asks the catalogue       | 3572 |
 | `services/gateway`   | One address for the whole API; passes each request on      | 3570 |
 | `docker-compose.yml` | Starts the three services, each in its own container       |      |
-| `vitest.config.ts`   | The tests by level: `unit`, `service`, `integration`       |      |
+| `vitest.config.ts`   | The tests by level: `unit`, `component`, `service`, …      |      |
 
 Ports 3570 to 3579 belong to these services. Later lessons add more of
 the shop in this range.
@@ -31,6 +32,7 @@ the shop in this range.
 | Level         | Where                                   | What one test runs                 |
 | ------------- | --------------------------------------- | ---------------------------------- |
 | `unit`        | `packages/*/src`, `services/*/src`      | One rule, alone: a function        |
+| `component`   | `packages/ui/src/*.test.tsx`            | One part of a page, in a browser   |
 | `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP             |
 | `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together |
 
@@ -44,6 +46,13 @@ Node.js 24 (`nvm use`), which runs TypeScript files as they are.
 
 ```bash
 npm install
+```
+
+The component tests draw each part of a page in Chromium, the browser
+Playwright installs:
+
+```bash
+npx playwright install chromium
 ```
 
 Every check, as the pipeline runs it:

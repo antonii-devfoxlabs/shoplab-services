@@ -54,7 +54,8 @@ export function gatewayServer(routes: Routes) {
         method: request.method,
         headers: {
           "content-type": request.headers["content-type"] ?? "",
-          // Stryker disable next-line StringLiteral: the cart ignores a cookie it does not know
+          // The cart ignores a cookie it does not know: an equivalent mutant
+          // Stryker disable next-line StringLiteral
           cookie: request.headers.cookie ?? "",
         },
         body: body.length === 0 ? undefined : new Uint8Array(body),

@@ -44,5 +44,11 @@ describe("the shop API through the gateway", () => {
   test("a path no service owns is a 404", async () => {
     const response = await fetch(`${shopUrl}/api/v1/wishlist`);
     expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({
+      error: {
+        code: "not_found",
+        message: "There is nothing at this address",
+      },
+    });
   });
 });

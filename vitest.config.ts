@@ -13,7 +13,7 @@ export default defineConfig({
       exclude: ["**/*.test.ts", "**/*.test.tsx", "services/*/src/main.ts"],
       // A floor at today's numbers: the run fails if any falls below.
       // Raise it when they rise; never lower it to pass a run.
-      thresholds: { statements: 84, branches: 72, functions: 94, lines: 84 },
+      thresholds: { statements: 85, branches: 73, functions: 94, lines: 84 },
     },
     projects: [
       {

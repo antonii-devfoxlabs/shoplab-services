@@ -42,6 +42,19 @@ export default defineConfig({
         },
       },
       {
+        // Each side of a contract between two services, alone: the
+        // cart against Pact's stand-in, the catalogue against the pact
+        test: {
+          name: "contract",
+          include: ["services/*/test/**/*.contract.test.ts"],
+          // One file at a time: the cart's test writes the pact file
+          // that the catalogue's test reads
+          fileParallelism: false,
+          // Pact sends usage statistics unless this is set
+          env: { PACT_DO_NOT_TRACK: "true" },
+        },
+      },
+      {
         test: {
           name: "integration",
           include: ["services/*/test/**/*.integration.test.ts"],

@@ -32,6 +32,9 @@ jobs:
       - name: Check the code and run the tests
         run: npm run check
 
+      - name: Check that the pact in the repository is the one the cart's test writes
+        run: git diff --exit-code pacts/
+
   containers:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -35,6 +35,7 @@ the shop in this range.
 | `component`   | `packages/ui/src/*.test.tsx`            | One part of a page, in a browser   |
 | `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP             |
 | `database`    | `services/*/test/*.database.test.ts`    | One service's code, real Postgres  |
+| `contract`    | `services/*/test/*.contract.test.ts`    | Each side of a contract, alone     |
 | `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together |
 
 The end-to-end tests are your Level 1 suite, `shoplab-suite`. Its API
@@ -99,6 +100,24 @@ node services/cart/src/main.ts
 ```bash
 node services/gateway/src/main.ts
 ```
+
+## Contracts
+
+The cart reads products from the catalogue. Their agreement is a
+contract, checked with [Pact](https://docs.pact.io/) without running
+both services:
+
+- `services/cart/test/catalogue.contract.test.ts` is the cart's side.
+  Pact answers in place of the catalogue, and the test writes what the
+  cart needs to `pacts/cart-catalogue.json`.
+- `services/catalogue/test/cart.contract.test.ts` is the catalogue's
+  side. It replays every request in that file against the real
+  catalogue and checks the answers.
+
+Commit the pact file with the change that made it. The pipeline fails
+when the file in the repository differs from the one the cart's test
+writes. Pact's usage statistics are turned off here (`PACT_DO_NOT_TRACK`
+in `vitest.config.ts`, `scarfSettings` in `package.json`).
 
 ## Tags
 

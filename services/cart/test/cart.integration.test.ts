@@ -39,24 +39,9 @@ function visitor() {
 }
 
 describe("the cart with the catalogue", () => {
-  test("adding Desk Mat takes its name and price from the catalogue", async () => {
-    const send = visitor();
-    const response = await send("/api/v1/cart/items", "POST", {
-      productId: 11,
-      quantity: 1,
-    });
-    expect(response.status).toBe(201);
-    const body = await response.json();
-    expect(body.cart.lines).toMatchObject([
-      { productId: 11, productName: "Desk Mat", unitPriceCents: 2200 },
-    ]);
-    expect(body.cart.price).toEqual({
-      subtotalCents: 2200,
-      discountCents: 0,
-      deliveryCents: 499,
-      totalCents: 2699,
-    });
-  });
+  // Desk Mat's name and price from the catalogue: checked without the
+  // catalogue running, by the cart's service tests (euros become cents)
+  // and by the contract between the cart and the catalogue
 
   // A product out of stock is refused: checked by the cart's service
   // tests with a stub catalogue, so that it does not depend on what the

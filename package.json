@@ -10,6 +10,8 @@
   },
   "devDependencies": {
     "@pact-foundation/pact": "17.1.4",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@testcontainers/postgresql": "12.2.2",
     "@types/express": "5.0.6",
     "@types/node": "24.10.1",

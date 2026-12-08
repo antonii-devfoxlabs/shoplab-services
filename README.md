@@ -140,6 +140,27 @@ when the file in the repository differs from the one the cart's test
 writes. Pact's usage statistics are turned off here (`PACT_DO_NOT_TRACK`
 in `vitest.config.ts`, `scarfSettings` in `package.json`).
 
+## Mutation testing
+
+A test that never fails proves nothing. Mutation testing checks the
+tests: [StrykerJS](https://stryker-mutator.io/) makes small changes to
+a service's code, called **mutants**, one at a time, and runs the tests
+that reach each one. A mutant that makes a test fail is **killed**. One
+that every test lets pass has **survived**: that line is run but not
+checked.
+
+```bash
+npx stryker run
+```
+
+`stryker.config.mjs` says which code to change: the gateway's
+`server.ts` for now. The run prints each surviving mutant and a table
+with the **mutation score**, the share of mutants the tests caught, and
+writes the same report as a web page to `reports/mutation/mutation.html`.
+
+It is slower than the tests: it runs them once per mutant. Run it on
+the code you changed, not on every push.
+
 ## Tags
 
 Each module of Level 2 ends on a tag: `l2-m01` after Module 1,

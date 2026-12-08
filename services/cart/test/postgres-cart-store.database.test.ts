@@ -24,8 +24,8 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(async () => {
-  await pool.end();
-  await container.stop();
+  await pool?.end();
+  await container?.stop();
 });
 
 const deskMatCart: Cart = {

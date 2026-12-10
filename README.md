@@ -359,3 +359,18 @@ TEST_HOOKS=off docker compose up --wait catalogue
 
 A unit test and a service test check that the door is shut unless
 `TEST_HOOKS=on`.
+
+## Two changes at once
+
+A visitor can change one cart from two tabs at the same time. Each
+change loads the cart, asks the catalogue about the product, and saves
+the cart. Two changes that overlap would both load the same cart, and
+the second save would drop the first: a **race**. So requests for one
+cart take turns (`services/cart/src/cart-turns.ts`): a request starts
+only when the one before it for that cart has answered. Requests for
+two carts never wait for each other.
+
+The turns live in the cart service's memory, so they hold while one
+copy of it runs, as `docker compose` runs it. Several copies would need
+the database to take the turns. A service test adds two products at
+once and checks that both stay.

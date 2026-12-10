@@ -29,6 +29,7 @@ with the register, which says how likely and how harmful each risk is.
 | Setting leak     | SV-9        | 6     | Service                | Cart service: a cart's own setting wins for that cart alone |
 | Silent quote     | SV-10       | 4     | Service                | Cart service: a job whose email cannot go says failed       |
 | Open test door   | SV-11       | 6     | Unit                   | Catalogue: the test door is shut unless TEST_HOOKS is on    |
+| Lost change      | SL-4        | 6     | Service                | Cart service: two products added at once both stay          |
 
 Four gaps. Three are in the gateway, at the integration level: only
 the services running together show them. Gateway cookie and Category
@@ -50,15 +51,15 @@ written.
 
 | Level           | Tests |
 | --------------- | ----- |
-| Unit            | 49    |
+| Unit            | 52    |
 | Component       | 2     |
-| Service         | 28    |
+| Service         | 29    |
 | Database        | 4     |
 | Virtual service | 4     |
 | Contract        | 2     |
 | Integration     | 8     |
 
-97 tests. The pricing rules and the cart's rules sit on a wide unit
+101 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

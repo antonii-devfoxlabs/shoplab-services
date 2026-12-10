@@ -43,6 +43,7 @@ services has been seen to fail when the risk happens.
 | Setting leak     | A cart's own setting changes the shop's, or another cart's                     | SV-9        | 2          | 3      | 6     | Cart service: a cart's own setting wins for that cart alone                                                     |
 | Silent quote     | A quote email never goes, and its job does not say so                          | SV-10       | 2          | 2      | 4     | Cart service: a job whose email cannot go says failed, and why                                                  |
 | Open test door   | The test door answers in production, so anyone can add products at any price   | SV-11       | 2          | 3      | 6     | Catalogue unit and service tests: the test door is shut unless TEST_HOOKS is on                                 |
+| Lost change      | Two changes to one cart at the same time, and the cart keeps only one          | SL-4        | 2          | 3      | 6     | Cart service: two products added at once both stay; cart turns unit tests                                       |
 
 ## Risk coverage
 

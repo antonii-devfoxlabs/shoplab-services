@@ -113,6 +113,54 @@ describe("the cart service", () => {
   );
 });
 
+// Two requests for one cart at the same time: two tabs of one visitor,
+// each adding a product. The catalogue answers a little later, as over
+// a network, so both requests wait for it at once.
+describe("two changes to one cart at once", () => {
+  const cableOrganizer = {
+    ...deskMat,
+    id: 10,
+    slug: "cable-organizer",
+    name: "Cable Organizer",
+    price: 15,
+    imageUrl: "/images/products/cable-organizer.svg",
+  };
+
+  test(
+    "two products added at once both stay in the cart",
+    { tags: ["SL-4"] },
+    async () => {
+      const catalogue = fakeCatalogue([deskMat, cableOrganizer]);
+      const standIn = serve(async (request) => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return catalogue(request.url ?? "/");
+      });
+      const cart = cartServer(await listen(standIn, 0));
+      const cartUrl = await listen(cart, 0);
+      running.push(cart, standIn);
+      const first = await fetch(`${cartUrl}/api/v1/cart`);
+      const cookie = String(first.headers.get("set-cookie")).split(";")[0];
+      const add = (productId: number) =>
+        fetch(`${cartUrl}/api/v1/cart/items`, {
+          method: "POST",
+          headers: { cookie, "content-type": "application/json" },
+          body: JSON.stringify({ productId, quantity: 1 }),
+        });
+
+      const answers = await Promise.all([add(11), add(10)]);
+
+      expect(answers.map((answer) => answer.status)).toEqual([201, 201]);
+      const read = await fetch(`${cartUrl}/api/v1/cart`, {
+        headers: { cookie },
+      });
+      const names = (await read.json()).cart.lines.map(
+        (line: { productName: string }) => line.productName,
+      );
+      expect(names.toSorted()).toEqual(["Cable Organizer", "Desk Mat"]);
+    },
+  );
+});
+
 // A shopping list fills the cart (SV-7), and the cart comes back as a
 // quote to download (SV-8). Each test sends the file a browser would.
 describe("files: a shopping list and a quote", () => {

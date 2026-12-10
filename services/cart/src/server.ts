@@ -25,6 +25,7 @@ import {
   type Cart,
 } from "./cart.ts";
 import { memoryCartStore, type CartStore } from "./cart-store.ts";
+import { cartTurns } from "./cart-turns.ts";
 import { fetchProduct } from "./catalogue-client.ts";
 import { quoteFileName, quotePdf } from "./quote.ts";
 import {
@@ -106,6 +107,7 @@ export function cartServer(
   // One copy of the settings for the whole shop, kept in memory: every
   // cart reads it, and a restart of the service starts from the defaults
   let shopSettings: ShopSettings = { ...defaultSettings };
+  const turns = cartTurns();
 
   return serve(async (request) => {
     const url = new URL(request.url ?? "/", "http://cart");
@@ -137,8 +139,22 @@ export function cartServer(
       return json(200, { job });
     }
 
+    // Requests for one cart take turns (cart-turns.ts), so two changes
+    // at the same time cannot drop one another
+    const cookie = cookieToken(request);
+    if (cookie === undefined) {
+      return cartRequest(request, url, undefined);
+    }
+    return turns.take(cookie, () => cartRequest(request, url, cookie));
+  });
+
+  async function cartRequest(
+    request: IncomingMessage,
+    url: URL,
+    cookie: string | undefined,
+  ): Promise<Reply> {
     // A visitor without a cart cookie gets a new cart and the cookie
-    let token = cookieToken(request);
+    let token = cookie;
     const headers: Record<string, string> = {};
     let cart = token === undefined ? undefined : await store.load(token);
     if (token === undefined || cart === undefined) {
@@ -347,5 +363,5 @@ export function cartServer(
     return refuse(
       error(404, "not_found", "There is nothing at this address"),
     );
-  });
+  }
 }

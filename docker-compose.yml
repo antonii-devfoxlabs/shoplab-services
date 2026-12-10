@@ -35,8 +35,9 @@ services:
       DATABASE_URL: postgres://shoplab:shoplab@postgres:5432/shoplab
       MAIL_HOST: mail
       MAIL_PORT: "1025"
-      # A quote email's job waits this long before its work (SV-10)
-      QUOTE_EMAIL_WORK_MS: "2000"
+      # A quote email's job waits this long before its work (SV-10). Set
+      # QUOTE_EMAIL_WORK_MS before `docker compose up` to make it slower.
+      QUOTE_EMAIL_WORK_MS: ${QUOTE_EMAIL_WORK_MS:-2000}
     ports: ["3572:3572"]
     depends_on:
       catalogue:

@@ -312,6 +312,12 @@ curl -b cart.txt -i --json '{"email":"kofi@example.com"}' http://localhost:3570/
 
 Its status is `pending` until the work is done, then `sent` (or
 `failed`, with the `problem`); the email is then in Mailpit's inbox.
-In `docker compose` each job waits two seconds before its work
-(`QUOTE_EMAIL_WORK_MS`), as a job waits behind others in a real queue.
+In `docker compose` each job waits two seconds before its work, as a
+job waits behind others in a real queue. To make it slower, set
+`QUOTE_EMAIL_WORK_MS` (milliseconds) when you start the cart:
+
+```bash
+QUOTE_EMAIL_WORK_MS=12000 docker compose up --wait cart
+```
+
 The jobs live in the cart service's memory: a restart forgets them.

@@ -59,3 +59,32 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:3570/health"]
       interval: 2s
       retries: 15
+
+  # The courier company is a third party: the shop cannot start its API.
+  # A virtual service plays it here: WireMock, answering from the files
+  # in virtual-services/courier, as docs/courier-api.md says it answers.
+  courier:
+    image: wiremock/wiremock:3.13.2
+    volumes:
+      - ./virtual-services/courier:/home/wiremock
+    ports: ["3574:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/__admin/health"]
+      interval: 2s
+      retries: 15
+
+  delivery:
+    build: .
+    command: ["node", "services/delivery/src/main.ts"]
+    environment:
+      PORT: "3573"
+      COURIER_URL: http://courier:8080
+      COURIER_API_KEY: test-key
+    ports: ["3573:3573"]
+    depends_on:
+      courier:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3573/health"]
+      interval: 2s
+      retries: 15

@@ -1,0 +1,24 @@
+{
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "url": "/v1/bookings",
+    "headers": {
+      "Authorization": { "matches": "Bearer .+" }
+    },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$.reference" },
+      { "matchesJsonPath": "$.recipient.phone" },
+      { "matchesJsonPath": "$.recipient.address" },
+      { "matchesJsonPath": "$.cashOnDeliveryCents" }
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "bookingId": "BK-7Q2M9",
+      "status": "booked"
+    }
+  }
+}

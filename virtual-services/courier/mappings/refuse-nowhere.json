@@ -1,0 +1,25 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/v1/bookings",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": {
+          "expression": "$.recipient.address",
+          "contains": "Nowhere"
+        }
+      }
+    ]
+  },
+  "response": {
+    "status": 422,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "error": {
+        "code": "address_not_served",
+        "message": "We do not deliver to this address"
+      }
+    }
+  }
+}

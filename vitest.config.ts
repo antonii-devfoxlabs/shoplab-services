@@ -12,9 +12,12 @@ export default defineConfig({
       { name: "SL-4", description: "Cart" },
       { name: "SL-5", description: "Promo codes" },
       { name: "SL-6", description: "Delivery prices" },
+      { name: "SL-7", description: "Checkout" },
       { name: "SV-1", description: "A service that is too slow" },
       { name: "SV-2", description: "An address no service owns" },
       { name: "SV-3", description: "A service that is down" },
+      { name: "SV-4", description: "An address the courier does not serve" },
+      { name: "SV-5", description: "A courier that does not answer" },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {
@@ -62,6 +65,14 @@ export default defineConfig({
         test: {
           name: "database",
           include: ["services/*/test/**/*.database.test.ts"],
+        },
+      },
+      {
+        // One service against a virtual service of a third party, started
+        // in a container for the run: needs Docker
+        test: {
+          name: "virtual",
+          include: ["services/*/test/**/*.virtual.test.ts"],
         },
       },
       {

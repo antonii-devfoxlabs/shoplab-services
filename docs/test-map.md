@@ -6,22 +6,29 @@ with the register, which says how likely and how harmful each risk is.
 
 ## Each risk at its level
 
-| Risk           | Requirement | Score | Cheapest level | Covered by                                          |
-| -------------- | ----------- | ----- | -------------- | --------------------------------------------------- |
-| Price unit     | SL-4        | 6     | Service        | Cart service: euros become cents                    |
-| Gateway cookie | SL-4        | 6     | Integration    | **Gap**                                             |
-| Slow service   | SV-1        | 6     | Integration    | Gateway: a service that does not answer             |
-| Category route | SL-3        | 4     | Integration    | **Gap**                                             |
-| Seam drift     | SL-4        | 4     | Contract       | Contract between the cart and the catalogue         |
-| Database types | SL-4        | 4     | Database       | Cart store in Postgres: item ids                    |
-| Delivery price | SL-6        | 3     | Unit           | Pricing: delivery                                   |
-| Cart memory    | SL-4        | 3     | Database       | Cart store in Postgres: a cart outlives the service |
-| Out of stock   | SL-3        | 2     | Service        | Cart service: a product out of stock is refused     |
-| Outage error   | SV-3        | 2     | Integration    | **Gap**, accepted for now                           |
+| Risk            | Requirement | Score | Cheapest level         | Covered by                                          |
+| --------------- | ----------- | ----- | ---------------------- | --------------------------------------------------- |
+| Price unit      | SL-4        | 6     | Service                | Cart service: euros become cents                    |
+| Gateway cookie  | SL-4        | 6     | Integration            | **Gap**                                             |
+| Slow service    | SV-1        | 6     | Integration            | Gateway: a service that does not answer             |
+| Category route  | SL-3        | 4     | Integration            | **Gap**                                             |
+| Seam drift      | SL-4        | 4     | Contract               | Contract between the cart and the catalogue         |
+| Database types  | SL-4        | 4     | Database               | Cart store in Postgres: item ids                    |
+| Delivery price  | SL-6        | 3     | Unit                   | Pricing: delivery                                   |
+| Cart memory     | SL-4        | 3     | Database               | Cart store in Postgres: a cart outlives the service |
+| Out of stock    | SL-3        | 2     | Service                | Cart service: a product out of stock is refused     |
+| Outage error    | SV-3        | 2     | Integration            | **Gap**, accepted for now                           |
+| Courier form    | SL-7        | 6     | Virtual service        | Delivery, with the courier's virtual service        |
+| Courier drift   | SL-7        | 6     | Sandbox, on a schedule | **Gap**                                             |
+| Refused address | SV-4        | 2     | Service                | Delivery service, with a stub courier               |
+| Courier outage  | SV-5        | 2     | Service                | Delivery service, with a stub courier               |
 
-Three gaps, all in the gateway and all at the integration level: only
-the services running together show them. The first two are the
-automation backlog; Outage error is below its line.
+Four gaps. Three are in the gateway, at the integration level: only
+the services running together show them. Gateway cookie and Category
+route are the automation backlog; Outage error is below its line. The
+fourth, Courier drift, only the courier's sandbox can show: the
+virtual service answers as the courier did when its files were
+written.
 
 ## The levels the register does not reach
 
@@ -34,16 +41,17 @@ automation backlog; Outage error is below its line.
 
 ## The shape
 
-| Level       | Tests |
-| ----------- | ----- |
-| Unit        | 25    |
-| Component   | 2     |
-| Service     | 8     |
-| Database    | 4     |
-| Contract    | 2     |
-| Integration | 5     |
+| Level           | Tests |
+| --------------- | ----- |
+| Unit            | 25    |
+| Component       | 2     |
+| Service         | 11    |
+| Database        | 4     |
+| Virtual service | 2     |
+| Contract        | 2     |
+| Integration     | 5     |
 
-46 tests. The pricing rules and the cart's rules sit on a wide unit
+51 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

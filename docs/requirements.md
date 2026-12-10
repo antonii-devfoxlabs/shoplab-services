@@ -2,18 +2,23 @@
 
 The services follow ShopLab's stories, SL-1 to SL-9, on the shop's
 `/docs/requirements` page. They build the parts of SL-3 (the
-catalogue), SL-4 (the cart), SL-5 (promo codes) and SL-6 (delivery
-prices).
+catalogue), SL-4 (the cart), SL-5 (promo codes), SL-6 (delivery
+prices) and SL-7 (checkout: a courier delivery is booked with the
+courier company, which collects the payment on delivery).
 
 Running the shop as several services adds behaviour no story asks
-for: what the gateway does when a service is slow or down. The team
+for: what the gateway does when a service is slow or down, and what
+the delivery service does when the courier says no or does not
+answer. The team
 agreed these requirements for it. Each has an id, as a story has.
 
-| Id   | Requirement                                                                                                                  |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
-| SV-1 | When a service has not answered after 10 seconds, the gateway stops waiting and answers 504 with the code `service_timeout`. |
-| SV-2 | A path no service owns gets 404 with the code `not_found`.                                                                   |
-| SV-3 | When a service cannot be reached, the gateway answers 502 with the code `service_unavailable`.                               |
+| Id   | Requirement                                                                                                                                                           |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SV-1 | When a service has not answered after 10 seconds, the gateway stops waiting and answers 504 with the code `service_timeout`.                                          |
+| SV-2 | A path no service owns gets 404 with the code `not_found`.                                                                                                            |
+| SV-3 | When a service cannot be reached, the gateway answers 502 with the code `service_unavailable`.                                                                        |
+| SV-4 | When the courier does not deliver to the address, the delivery service answers 422 with the code `address_not_served`.                                                |
+| SV-5 | When the courier cannot be reached, answers with an error, or has not answered after 5 seconds, the delivery service answers 502 with the code `courier_unavailable`. |
 
 ## Tracing a test to its requirement
 

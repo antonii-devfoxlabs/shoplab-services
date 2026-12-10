@@ -13,30 +13,33 @@ you can read every one of them.
 
 ## What is here
 
-| Path                 | What                                                        | Port |
-| -------------------- | ----------------------------------------------------------- | ---- |
-| `packages/pricing`   | The price rules: subtotal, promo codes, delivery (SL-5, 6)  | —    |
-| `packages/http`      | What every service needs to answer HTTP with JSON           | —    |
-| `packages/ui`        | Parts of the shop's pages, as React components (SL-4)       | —    |
-| `services/catalogue` | Products and categories: `/api/v1/products`, `/categories`  | 3571 |
-| `services/cart`      | A visitor's cart: `/api/v1/cart`; keeps carts in Postgres   | 3572 |
-| `services/gateway`   | One address for the whole API; passes each request on       | 3570 |
-| `docker-compose.yml` | Starts Postgres and the three services, each in a container |      |
-| `vitest.config.ts`   | The tests by level: `unit`, `component`, `service`, …       |      |
+| Path                       | What                                                        | Port |
+| -------------------------- | ----------------------------------------------------------- | ---- |
+| `packages/pricing`         | The price rules: subtotal, promo codes, delivery (SL-5, 6)  | —    |
+| `packages/http`            | What every service needs to answer HTTP with JSON           | —    |
+| `packages/ui`              | Parts of the shop's pages, as React components (SL-4)       | —    |
+| `services/catalogue`       | Products and categories: `/api/v1/products`, `/categories`  | 3571 |
+| `services/cart`            | A visitor's cart: `/api/v1/cart`; keeps carts in Postgres   | 3572 |
+| `services/gateway`         | One address for the whole API; passes each request on       | 3570 |
+| `services/delivery`        | Books the courier for a courier delivery (SL-7)             | 3573 |
+| `virtual-services/courier` | The courier company's API, played by WireMock               | 3574 |
+| `docker-compose.yml`       | Starts Postgres and the three services, each in a container |      |
+| `vitest.config.ts`         | The tests by level: `unit`, `component`, `service`, …       |      |
 
 Ports 3570 to 3579 belong to these services. Later lessons add more of
 the shop in this range.
 
 ## The tests, by level
 
-| Level         | Where                                   | What one test runs                 |
-| ------------- | --------------------------------------- | ---------------------------------- |
-| `unit`        | `packages/*/src`, `services/*/src`      | One rule, alone: a function        |
-| `component`   | `packages/ui/src/*.test.tsx`            | One part of a page, in a browser   |
-| `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP             |
-| `database`    | `services/*/test/*.database.test.ts`    | One service's code, real Postgres  |
-| `contract`    | `services/*/test/*.contract.test.ts`    | Each side of a contract, alone     |
-| `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together |
+| Level         | Where                                   | What one test runs                           |
+| ------------- | --------------------------------------- | -------------------------------------------- |
+| `unit`        | `packages/*/src`, `services/*/src`      | One rule, alone: a function                  |
+| `component`   | `packages/ui/src/*.test.tsx`            | One part of a page, in a browser             |
+| `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP                       |
+| `database`    | `services/*/test/*.database.test.ts`    | One service's code, real Postgres            |
+| `virtual`     | `services/*/test/*.virtual.test.ts`     | One service, a third party's virtual service |
+| `contract`    | `services/*/test/*.contract.test.ts`    | Each side of a contract, alone               |
+| `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together           |
 
 The end-to-end tests are your Level 1 suite, `shoplab-suite`. Its API
 tests run against these services too: start them, then run the suite
@@ -163,11 +166,41 @@ in `vitest.config.ts`, `scarfSettings` in `package.json`).
 ## Requirements and the test map
 
 `docs/requirements.md` says what the services must do: ShopLab's
-stories they build, and three requirements of their own (SV-1 to
-SV-3). Each test names the requirement it checks in its `tags`, so
+stories they build, and five requirements of their own (SV-1 to
+SV-5). Each test names the requirement it checks in its `tags`, so
 `npx vitest list --tagsFilter=SL-4` lists the tests of one
 requirement. `docs/test-map.md` puts each risk of the register at the
 cheapest level that can catch it, and names the gaps.
+
+## Third parties
+
+The delivery service books each courier delivery with a courier
+company, through that company's API (`docs/courier-api.md`). The shop
+cannot start that API or choose its answers, so its tests stand in for
+it in two ways:
+
+- **A network stub**, in `services/delivery/test/delivery.service.test.ts`:
+  each test starts a stand-in that gives the answer the test wrote, so
+  it can ask for a refused address or a courier that never answers.
+- **A virtual service**: WireMock plays the courier from the files in
+  `virtual-services/courier`. Each file is a **mapping**: the request
+  it answers, and the answer. The booking mapping answers only a
+  booking in the courier's documented form. The `virtual` tests start
+  it in a container for the run; `docker compose` starts it beside the
+  services, at <http://localhost:3574>.
+
+With the services running, book a delivery:
+
+```bash
+curl --json @docs/examples/delivery.json http://localhost:3573/api/v1/deliveries
+```
+
+Neither stand-in shows whether the courier still answers this way. Its
+**sandbox**, the courier's own test version of its API, would: a check
+against it belongs on a schedule, not on every change, since a sandbox
+is shared, limited and sometimes down. The courier in this course is
+invented, so there is no sandbox to call, and that risk stays a gap in
+`docs/risk-register.md`.
 
 ## Mutation testing
 

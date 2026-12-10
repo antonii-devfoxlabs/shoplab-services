@@ -48,6 +48,9 @@ jobs:
       - name: Ask the gateway for a product
         run: curl --fail --silent http://localhost:3570/api/v1/products/10
 
+      - name: Book a courier through the delivery service
+        run: curl --fail --silent --json @docs/examples/delivery.json http://localhost:3573/api/v1/deliveries
+
       - name: Stop the services
         if: ${{ !cancelled() }}
         run: docker compose down

@@ -20,24 +20,31 @@ services has been seen to fail when the risk happens.
 
 ## The risks
 
-| Risk           | What goes wrong                                                             | Requirement | Likelihood | Impact | Score | Covered by                                                                                                      |
-| -------------- | --------------------------------------------------------------------------- | ----------- | ---------- | ------ | ----- | --------------------------------------------------------------------------------------------------------------- |
-| Price unit     | The cart reads a product's price from the catalogue in euros                | SL-4        | 2          | 3      | 6     | Cart service: euros become cents; catalogue service: prices in euros; cart integration: WELCOME10 takes 10% off |
-| Gateway cookie | The gateway does not pass the cart's cookie on to the cart                  | SL-4        | 2          | 3      | 6     | Nothing here; only the Level 1 cart API tests                                                                   |
-| Slow service   | A service takes a request and never answers; the gateway waits five minutes | SV-1        | 2          | 3      | 6     | Gateway integration: a service that does not answer gets a 504 after the time limit                             |
-| Category route | A request for the categories does not reach the catalogue                   | SL-3        | 2          | 2      | 4     | Nothing                                                                                                         |
-| Seam drift     | The catalogue drops or renames a field the cart reads                       | SL-4        | 2          | 2      | 4     | Contract cart–catalogue: the catalogue answers the cart's pact                                                  |
-| Database types | The cart reads a value from Postgres as another type (bigint as text)       | SL-4        | 2          | 2      | 4     | Cart database: item ids are whole numbers                                                                       |
-| Delivery price | A delivery method costs the wrong amount                                    | SL-6        | 1          | 3      | 3     | Pricing unit tests: courier, post, pickup point                                                                 |
-| Cart memory    | The cart service forgets a visitor's cart, or loses it on restart           | SL-4        | 1          | 3      | 3     | Cart integration: kept by its cookie; cart database: outlives the service                                       |
-| Out of stock   | A product out of stock goes into the cart                                   | SL-3        | 1          | 2      | 2     | Cart service, with a stub catalogue: out of stock is refused                                                    |
-| Outage error   | A service does not answer, and the gateway's answer is not a 502            | SV-3        | 2          | 1      | 2     | Nothing                                                                                                         |
+| Risk            | What goes wrong                                                                | Requirement | Likelihood | Impact | Score | Covered by                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------ | ----------- | ---------- | ------ | ----- | --------------------------------------------------------------------------------------------------------------- |
+| Price unit      | The cart reads a product's price from the catalogue in euros                   | SL-4        | 2          | 3      | 6     | Cart service: euros become cents; catalogue service: prices in euros; cart integration: WELCOME10 takes 10% off |
+| Gateway cookie  | The gateway does not pass the cart's cookie on to the cart                     | SL-4        | 2          | 3      | 6     | Nothing here; only the Level 1 cart API tests                                                                   |
+| Slow service    | A service takes a request and never answers; the gateway waits five minutes    | SV-1        | 2          | 3      | 6     | Gateway integration: a service that does not answer gets a 504 after the time limit                             |
+| Category route  | A request for the categories does not reach the catalogue                      | SL-3        | 2          | 2      | 4     | Nothing                                                                                                         |
+| Seam drift      | The catalogue drops or renames a field the cart reads                          | SL-4        | 2          | 2      | 4     | Contract cart–catalogue: the catalogue answers the cart's pact                                                  |
+| Database types  | The cart reads a value from Postgres as another type (bigint as text)          | SL-4        | 2          | 2      | 4     | Cart database: item ids are whole numbers                                                                       |
+| Delivery price  | A delivery method costs the wrong amount                                       | SL-6        | 1          | 3      | 3     | Pricing unit tests: courier, post, pickup point                                                                 |
+| Cart memory     | The cart service forgets a visitor's cart, or loses it on restart              | SL-4        | 1          | 3      | 3     | Cart integration: kept by its cookie; cart database: outlives the service                                       |
+| Out of stock    | A product out of stock goes into the cart                                      | SL-3        | 1          | 2      | 2     | Cart service, with a stub catalogue: out of stock is refused                                                    |
+| Outage error    | A service does not answer, and the gateway's answer is not a 502               | SV-3        | 2          | 1      | 2     | Nothing                                                                                                         |
+| Courier form    | The delivery service sends a booking the courier does not accept               | SL-7        | 2          | 3      | 6     | Delivery, with the courier's virtual service: a booking in the courier's form                                   |
+| Courier drift   | The courier changes its API, and the virtual service still answers the old way | SL-7        | 2          | 3      | 6     | Nothing: no test here calls the courier itself                                                                  |
+| Refused address | The courier refuses the address, and the shop does not say so                  | SV-4        | 1          | 2      | 2     | Delivery service, with a stub courier: an address it does not serve                                             |
+| Courier outage  | The courier is down or slow, and the delivery service's answer is not a 502    | SV-5        | 2          | 1      | 2     | Delivery service, with a stub courier: no answer in time                                                        |
 
 ## Risk coverage
 
 Risk coverage counts the risks above that are covered, each weighed by
-its score. Seven of the ten risks are covered: 28 of their 40 points,
-or 70%. The 12 points left are the gateway's three other risks.
+its score. Ten of the fourteen risks are covered: 38 of their 56
+points, or 68%. The 18 points left are the gateway's three other risks
+and Courier drift. Only a test against the courier's own sandbox can
+see Courier drift; it runs on a schedule, not on every change (README,
+"Third parties").
 
 Code coverage cannot show this. The gateway's lines run 86% in the
 tests (`npx vitest run --coverage`), and one of its four risks is

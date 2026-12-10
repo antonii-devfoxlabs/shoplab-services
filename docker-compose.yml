@@ -66,7 +66,8 @@ services:
   courier:
     image: wiremock/wiremock:3.13.2
     volumes:
-      - ./virtual-services/courier:/home/wiremock
+      - ./virtual-services/courier:/courier
+    command: ["--root-dir", "/courier"]
     ports: ["3574:8080"]
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/__admin/health"]

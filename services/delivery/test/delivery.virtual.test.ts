@@ -26,14 +26,15 @@ let deliveryUrl = "";
 beforeAll(async () => {
   container = await new GenericContainer("wiremock/wiremock:3.13.2")
     .withCopyDirectoriesToContainer([
-      { source: courierFiles, target: "/home/wiremock" },
+      { source: courierFiles, target: "/courier" },
     ])
+    .withCommand(["--root-dir", "/courier"])
     .withExposedPorts(8080)
     .withWaitStrategy(Wait.forHttp("/__admin/health", 8080))
     .start();
-  const courierUrl = `http://${container.getHost()}:${container.getMappedPort(8080)}`;
+  const courierPort = container.getMappedPort(8080);
   delivery = deliveryServer({
-    url: courierUrl,
+    url: `http://${container.getHost()}:${courierPort}`,
     apiKey: "test-key",
     timeLimitMs: 5_000,
   });

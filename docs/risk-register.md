@@ -36,12 +36,14 @@ services has been seen to fail when the risk happens.
 | Courier drift   | The courier changes its API, and the virtual service still answers the old way | SL-7        | 2          | 3      | 6     | Nothing: no test here calls the courier itself                                                                  |
 | Refused address | The courier refuses the address, and the shop does not say so                  | SV-4        | 1          | 2      | 2     | Delivery service, with a stub courier: an address it does not serve                                             |
 | Courier outage  | The courier is down or slow, and the delivery service's answer is not a 502    | SV-5        | 2          | 1      | 2     | Delivery service, with a stub courier: no answer in time                                                        |
+| Code email      | The email holds no working code, so a customer cannot sign in                  | SV-6        | 2          | 3      | 6     | Sign-in, with a mail server for tests: the code in the email signs the customer in                              |
+| Code reuse      | A sign-in code works twice, or after its 10 minutes                            | SV-6        | 1          | 3      | 3     | Sign-in codes unit tests: once, and refused after 10 minutes                                                    |
 
 ## Risk coverage
 
 Risk coverage counts the risks above that are covered, each weighed by
-its score. Ten of the fourteen risks are covered: 38 of their 56
-points, or 68%. The 18 points left are the gateway's three other risks
+its score. Twelve of the sixteen risks are covered: 47 of their 65
+points, or 72%. The 18 points left are the gateway's three other risks
 and Courier drift. Only a test against the courier's own sandbox can
 see Courier drift; it runs on a schedule, not on every change (README,
 "Third parties").

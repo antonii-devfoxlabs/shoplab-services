@@ -22,6 +22,8 @@ with the register, which says how likely and how harmful each risk is.
 | Courier drift   | SL-7        | 6     | Sandbox, on a schedule | **Gap**                                             |
 | Refused address | SV-4        | 2     | Service                | Delivery service, with a stub courier               |
 | Courier outage  | SV-5        | 2     | Service                | Delivery service, with a stub courier               |
+| Code email      | SV-6        | 6     | Virtual service        | Sign-in, with a mail server for tests               |
+| Code reuse      | SV-6        | 3     | Unit                   | Sign-in codes: once, and refused after 10 minutes   |
 
 Four gaps. Three are in the gateway, at the integration level: only
 the services running together show them. Gateway cookie and Category
@@ -43,15 +45,15 @@ written.
 
 | Level           | Tests |
 | --------------- | ----- |
-| Unit            | 25    |
+| Unit            | 31    |
 | Component       | 2     |
-| Service         | 11    |
+| Service         | 14    |
 | Database        | 4     |
-| Virtual service | 2     |
+| Virtual service | 3     |
 | Contract        | 2     |
 | Integration     | 5     |
 
-51 tests. The pricing rules and the cart's rules sit on a wide unit
+61 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

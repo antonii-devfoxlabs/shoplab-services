@@ -18,6 +18,7 @@ export default defineConfig({
       { name: "SV-3", description: "A service that is down" },
       { name: "SV-4", description: "An address the courier does not serve" },
       { name: "SV-5", description: "A courier that does not answer" },
+      { name: "SV-6", description: "Sign in with a code sent by email" },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {

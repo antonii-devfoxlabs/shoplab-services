@@ -51,6 +51,9 @@ jobs:
       - name: Book a courier through the delivery service
         run: curl --fail --silent --json @docs/examples/delivery.json http://localhost:3573/api/v1/deliveries
 
+      - name: Ask for a sign-in code through the gateway
+        run: curl --fail --silent --json '{"email":"lucia@example.com"}' http://localhost:3570/api/v1/auth/sign-in-codes
+
       - name: Stop the services
         if: ${{ !cancelled() }}
         run: docker compose down

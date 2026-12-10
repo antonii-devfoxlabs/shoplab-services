@@ -4,7 +4,12 @@
 
 import { createServer, type IncomingMessage } from "node:http";
 
-export type Routes = { catalogueUrl: string; cartUrl: string };
+export type Routes = {
+  catalogueUrl: string;
+  cartUrl: string;
+  // The sign-in service (SV-6), when the shop runs one
+  signInUrl?: string;
+};
 
 function serviceFor(path: string, routes: Routes): string | undefined {
   if (
@@ -15,6 +20,9 @@ function serviceFor(path: string, routes: Routes): string | undefined {
   }
   if (path.startsWith("/api/v1/cart")) {
     return routes.cartUrl;
+  }
+  if (path.startsWith("/api/v1/auth/")) {
+    return routes.signInUrl;
   }
   return undefined;
 }

@@ -23,6 +23,8 @@ you can read every one of them.
 | `services/gateway`         | One address for the whole API; passes each request on       | 3570 |
 | `services/delivery`        | Books the courier for a courier delivery (SL-7)             | 3573 |
 | `virtual-services/courier` | The courier company's API, played by WireMock               | 3574 |
+| `services/sign-in`         | Signs a customer in with a code sent by email (SV-6)        | 3575 |
+| Mailpit, in compose        | A mail server for tests: its inbox, page and API            | 3576 |
 | `docker-compose.yml`       | Starts Postgres and the three services, each in a container |      |
 | `vitest.config.ts`         | The tests by level: `unit`, `component`, `service`, …       |      |
 
@@ -229,3 +231,18 @@ the code you changed, not on every push.
 
 Each module of Level 2 ends on a tag: `l2-m01` after Module 1,
 `l2-m02` after Module 2. A lesson shows the code as it is at its tag.
+
+## Sign-in codes
+
+A customer can sign in with a code sent by email (SV-6), through the
+gateway:
+
+```bash
+curl --json '{"email":"lucia@example.com"}' http://localhost:3570/api/v1/auth/sign-in-codes
+```
+
+The sign-in service sends the email by SMTP. In `docker compose` it goes
+to **Mailpit**, a mail server for tests: it keeps every email in one
+inbox and sends none on. Read the inbox at <http://localhost:3576>, or
+through its API. The service refuses to start without `MAIL_HOST` and
+`MAIL_PORT`, so no run can email a real person by mistake.

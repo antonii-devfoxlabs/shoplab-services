@@ -51,9 +51,12 @@ services:
       PORT: "3570"
       CATALOGUE_URL: http://catalogue:3571
       CART_URL: http://cart:3572
+      SIGN_IN_URL: http://sign-in:3575
     ports: ["3570:3570"]
     depends_on:
       cart:
+        condition: service_healthy
+      sign-in:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3570/health"]
@@ -87,5 +90,32 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3573/health"]
+      interval: 2s
+      retries: 15
+
+  # A mail server for tests. Mailpit takes every email the services send,
+  # keeps it in one inbox and sends none on. Its page and its API are at
+  # http://localhost:3576; the services send to it by SMTP on port 1025.
+  mail:
+    image: axllent/mailpit:v1.34.1
+    ports: ["3576:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      retries: 15
+
+  sign-in:
+    build: .
+    command: ["node", "services/sign-in/src/main.ts"]
+    environment:
+      PORT: "3575"
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+    ports: ["3575:3575"]
+    depends_on:
+      mail:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3575/health"]
       interval: 2s
       retries: 15

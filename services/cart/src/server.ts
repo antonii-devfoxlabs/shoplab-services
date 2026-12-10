@@ -226,13 +226,14 @@ export function cartServer(
         );
       }
       const now = new Date();
+      const fileName = quoteFileName(now);
       return {
         status: 200,
         body: await quotePdf(cartBody(cart).cart, now),
         headers: {
           ...headers,
           "content-type": "application/pdf",
-          "content-disposition": `attachment; filename="${quoteFileName(now)}"`,
+          "content-disposition": `attachment; filename="${fileName}"`,
         },
       };
     }

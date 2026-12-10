@@ -36,7 +36,9 @@ export function readShoppingList(text: string): ListReading {
       !Number.isInteger(quantity)
     ) {
       return {
-        problem: `Line ${lineNumber}: write a product id and a quantity, as 11,2`,
+        problem:
+          `Line ${lineNumber}: ` +
+          "write a product id and a quantity, as 11,2",
       };
     }
     lines.push({ lineNumber, productId, quantity });

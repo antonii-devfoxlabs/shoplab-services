@@ -13,7 +13,7 @@ import {
   products as knownProducts,
   type Product,
 } from "./products.ts";
-import { readTestProduct } from "./test-products.ts";
+import { readTestProduct } from "./test-door.ts";
 
 // A product as the API documentation describes it: the price in euros
 function productBody(product: Product) {

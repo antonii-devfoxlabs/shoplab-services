@@ -1,7 +1,13 @@
-// What a test may ask the catalogue's test door to make (SV-11): a
-// product in the shape the products API shows, with the price in euros
+// The catalogue's test door (SV-11): when it is open, and what a test
+// may ask it to make
 
 import { categories, type Product } from "./products.ts";
+
+// Open only where the environment says "on". Production never sets
+// TEST_HOOKS, so there the door stays shut.
+export function testHooksOn(environment: NodeJS.ProcessEnv): boolean {
+  return environment.TEST_HOOKS === "on";
+}
 
 export type ProductProblem = { problem: string };
 
@@ -12,7 +18,8 @@ function slugOf(name: string): string {
     .replaceAll(/^-|-$/g, "");
 }
 
-// Reads the body a test sent, or names the first value that is not
+// Reads the product a test asks for, in the shape the products API
+// shows, with the price in euros; or names the first value that is not
 // allowed. The new product gets the next free id.
 export function readTestProduct(
   body: unknown,

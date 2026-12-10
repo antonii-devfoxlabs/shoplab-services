@@ -357,4 +357,5 @@ the services as production has them, start the catalogue with it off:
 TEST_HOOKS=off docker compose up --wait catalogue
 ```
 
-A service test checks that the door is shut unless `TEST_HOOKS=on`.
+A unit test and a service test check that the door is shut unless
+`TEST_HOOKS=on`.

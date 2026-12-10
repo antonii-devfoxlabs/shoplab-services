@@ -27,6 +27,7 @@ with the register, which says how likely and how harmful each risk is.
 | Spreadsheet list | SV-7        | 4     | Unit                   | Shopping list: a spreadsheet's line ends                    |
 | Quote total      | SV-8        | 6     | Unit                   | Quote: each line, the total, when it was made               |
 | Setting leak     | SV-9        | 6     | Service                | Cart service: a cart's own setting wins for that cart alone |
+| Silent quote     | SV-10       | 4     | Service                | Cart service: a job whose email cannot go says failed       |
 
 Four gaps. Three are in the gateway, at the integration level: only
 the services running together show them. Gateway cookie and Category
@@ -48,15 +49,15 @@ written.
 
 | Level           | Tests |
 | --------------- | ----- |
-| Unit            | 42    |
+| Unit            | 48    |
 | Component       | 2     |
-| Service         | 22    |
+| Service         | 25    |
 | Database        | 4     |
-| Virtual service | 3     |
+| Virtual service | 4     |
 | Contract        | 2     |
-| Integration     | 6     |
+| Integration     | 7     |
 
-81 tests. The pricing rules and the cart's rules sit on a wide unit
+92 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

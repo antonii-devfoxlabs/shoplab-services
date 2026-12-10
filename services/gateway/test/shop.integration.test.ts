@@ -60,6 +60,32 @@ describe("the shop API through the gateway", () => {
     },
   );
 
+  test(
+    "a quote email's job is found at the address the answer gives",
+    { tags: ["SV-10"] },
+    async () => {
+      const added = await fetch(`${shopUrl}/api/v1/cart/items`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productId: 11, quantity: 1 }),
+      });
+      const cookie = (added.headers.get("set-cookie") ?? "").split(";")[0];
+
+      const answer = await fetch(`${shopUrl}/api/v1/cart/quote-emails`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ email: "kofi@example.com" }),
+      });
+      const job = await fetch(
+        `${shopUrl}${answer.headers.get("location") ?? "/no-location"}`,
+      );
+
+      expect(answer.status).toBe(202);
+      expect(job.status).toBe(200);
+      expect((await job.json()).job.email).toBe("kofi@example.com");
+    },
+  );
+
   test("a path no service owns is a 404", { tags: ["SV-2"] }, async () => {
     const response = await fetch(`${shopUrl}/api/v1/wishlist`);
     expect(response.status).toBe(404);

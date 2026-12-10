@@ -22,6 +22,7 @@ export default defineConfig({
       { name: "SV-7", description: "Fill the cart from a shopping list" },
       { name: "SV-8", description: "Download a quote for the cart" },
       { name: "SV-9", description: "The shop's settings, and a cart's own" },
+      { name: "SV-10", description: "Email the quote, in a background job" },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {

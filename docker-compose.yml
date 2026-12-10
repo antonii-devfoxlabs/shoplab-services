@@ -33,11 +33,17 @@ services:
       PORT: "3572"
       CATALOGUE_URL: http://catalogue:3571
       DATABASE_URL: postgres://shoplab:shoplab@postgres:5432/shoplab
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
+      # A quote email's job waits this long before its work (SV-10)
+      QUOTE_EMAIL_WORK_MS: "2000"
     ports: ["3572:3572"]
     depends_on:
       catalogue:
         condition: service_healthy
       postgres:
+        condition: service_healthy
+      mail:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3572/health"]

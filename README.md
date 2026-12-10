@@ -298,3 +298,20 @@ curl -b cart.txt -o quote.pdf http://localhost:3570/api/v1/cart/quote
 A quote says when it was made, so two quotes of one cart differ, byte
 for byte. Its unit test makes two at one moment it chooses, and only
 there are they the same file.
+
+## A quote by email
+
+The cart can also email its quote (SV-10). It answers at once, with
+202 and a job, and the email goes later, in a **background job**: work
+the service does after it has answered. `Location` in the answer is
+the address of the job's status:
+
+```bash
+curl -b cart.txt -i --json '{"email":"kofi@example.com"}' http://localhost:3570/api/v1/cart/quote-emails
+```
+
+Its status goes from `queued` to `sending`, then to `sent` (or
+`failed`, with the `problem`); the email is then in Mailpit's inbox. In `docker compose`
+each job waits two seconds before its work (`QUOTE_EMAIL_WORK_MS`), as
+a job waits behind others in a real queue. The jobs live in the cart
+service's memory: a restart forgets them.

@@ -80,14 +80,15 @@ export function gatewayServer(
         "content-type":
           answer.headers.get("content-type") ?? "application/json",
       };
-      // A file to download says so, and names itself, in this header
-      const disposition = answer.headers.get("content-disposition");
-      if (disposition !== null) {
-        headers["content-disposition"] = disposition;
-      }
-      const setCookie = answer.headers.get("set-cookie");
-      if (setCookie !== null) {
-        headers["set-cookie"] = setCookie;
+      // The headers a customer needs from a service: a file to download
+      // names itself in content-disposition, the cart's cookie comes in
+      // set-cookie, and a job started in the background says where its
+      // status is in location
+      for (const name of ["content-disposition", "set-cookie", "location"]) {
+        const value = answer.headers.get(name);
+        if (value !== null) {
+          headers[name] = value;
+        }
       }
       response.writeHead(answer.status, headers);
       response.end(Buffer.from(await answer.arrayBuffer()));

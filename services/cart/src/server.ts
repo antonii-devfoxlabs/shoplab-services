@@ -28,6 +28,12 @@ import { memoryCartStore, type CartStore } from "./cart-store.ts";
 import { fetchProduct } from "./catalogue-client.ts";
 import { quoteFileName, quotePdf } from "./quote.ts";
 import {
+  noMailServer,
+  quoteEmailJobs,
+  readQuoteEmail,
+  type QuoteEmailJobs,
+} from "./quote-emails.ts";
+import {
   defaultSettings,
   readSettingsChange,
   type ShopSettings,
@@ -95,6 +101,7 @@ function today(): string {
 export function cartServer(
   catalogueUrl: string,
   store: CartStore = memoryCartStore(),
+  quoteEmails: QuoteEmailJobs = quoteEmailJobs(noMailServer, 0),
 ) {
   // One copy of the settings for the whole shop, kept in memory: every
   // cart reads it, and a restart of the service starts from the defaults
@@ -116,6 +123,18 @@ export function cartServer(
         shopSettings = { ...shopSettings, ...reading.change };
       }
       return json(200, { settings: shopSettings });
+    }
+
+    // A quote email's job (SV-10): its status, for whoever has its address
+    const jobMatch = /^\/api\/v1\/cart\/quote-emails\/([\w-]+)$/.exec(
+      url.pathname,
+    );
+    if (jobMatch !== null && request.method === "GET") {
+      const job = quoteEmails.find(jobMatch[1]);
+      if (job === undefined) {
+        return error(404, "not_found", "No quote email has this id");
+      }
+      return json(200, { job });
     }
 
     // A visitor without a cart cookie gets a new cart and the cookie
@@ -284,6 +303,43 @@ export function cartServer(
           ...headers,
           "content-type": "application/pdf",
           "content-disposition": `attachment; filename="${fileName}"`,
+        },
+      };
+    }
+
+    // The quote by email (SV-10): the cart answers at once, and a job
+    // sends the email later. Location is the address of the job's status.
+    if (
+      url.pathname === "/api/v1/cart/quote-emails" &&
+      request.method === "POST"
+    ) {
+      const reading = readQuoteEmail(await readJson(request));
+      if ("problem" in reading) {
+        return refuse(error(400, "invalid_email", reading.problem));
+      }
+      if (cart.lines.length === 0) {
+        return refuse(
+          error(
+            409,
+            "cart_empty",
+            "The cart is empty: there is nothing to quote",
+          ),
+        );
+      }
+      const quoted = cartBody(cart, shopSettings).cart;
+      const job = quoteEmails.start(reading.email, async () => {
+        const now = new Date();
+        return {
+          fileName: quoteFileName(now),
+          content: await quotePdf(quoted, now),
+        };
+      });
+      return {
+        status: 202,
+        body: { job },
+        headers: {
+          ...headers,
+          location: `/api/v1/cart/quote-emails/${job.id}`,
         },
       };
     }

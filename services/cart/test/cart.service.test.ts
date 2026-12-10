@@ -11,6 +11,12 @@ import {
   serve,
   type Reply,
 } from "../../../packages/http/src/http.ts";
+import { memoryCartStore } from "../src/cart-store.ts";
+import {
+  noMailServer,
+  quoteEmailJobs,
+  type SendQuote,
+} from "../src/quote-emails.ts";
 import { cartServer, maximumListBytes } from "../src/server.ts";
 
 // A stand-in for the catalogue gets the path the cart asks for, such
@@ -376,6 +382,110 @@ describe("a promo code's last day", () => {
       expect((await response.json()).error.message).toBe(
         "This promo code has expired",
       );
+    },
+  );
+});
+
+// The quote by email (SV-10): the cart answers at once, and a background
+// job sends the email. A fake mail server takes each email in its place.
+describe("the quote by email", () => {
+  async function startCart(sendQuote: SendQuote) {
+    const standIn = serve(async (request) =>
+      fakeCatalogue([deskMat])(request.url ?? "/"),
+    );
+    const cart = cartServer(
+      await listen(standIn, 0),
+      memoryCartStore(),
+      quoteEmailJobs(sendQuote, 0),
+    );
+    const cartUrl = await listen(cart, 0);
+    running.push(cart, standIn);
+    let cookie = "";
+    return async (method: string, path: string, body?: unknown) => {
+      const response = await fetch(`${cartUrl}${path}`, {
+        method,
+        headers: { "content-type": "application/json", cookie },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const setCookie = response.headers.get("set-cookie");
+      if (setCookie !== null) {
+        cookie = setCookie.split(";")[0];
+      }
+      return response;
+    };
+  }
+
+  test(
+    "the cart answers 202 at once, and the job's status follows the work",
+    { tags: ["SV-10"] },
+    async () => {
+      const inbox: string[] = [];
+      const visitor = await startCart(async (email, quote) => {
+        inbox.push(`${email} ${quote.fileName}`);
+      });
+      await visitor("POST", "/api/v1/cart/items", { productId: 11 });
+
+      const answer = await visitor("POST", "/api/v1/cart/quote-emails", {
+        email: "kofi@example.com",
+      });
+
+      expect(answer.status).toBe(202);
+      expect((await answer.json()).job.status).toBe("queued");
+      const location = answer.headers.get("location") ?? "";
+      expect(location).toMatch(/^\/api\/v1\/cart\/quote-emails\/[\w-]+$/);
+      await expect
+        .poll(async () => {
+          const job = await visitor("GET", location);
+          return (await job.json()).job.status;
+        })
+        .toBe("sent");
+      expect(inbox).toHaveLength(1);
+    },
+  );
+
+  test(
+    "a job whose email cannot go says failed, and why",
+    { tags: ["SV-10"] },
+    async () => {
+      const visitor = await startCart(noMailServer);
+      await visitor("POST", "/api/v1/cart/items", { productId: 11 });
+      const answer = await visitor("POST", "/api/v1/cart/quote-emails", {
+        email: "kofi@example.com",
+      });
+      const location = answer.headers.get("location") ?? "";
+
+      await expect
+        .poll(async () => (await (await visitor("GET", location)).json()).job)
+        .toMatchObject({
+          status: "failed",
+          problem: "No mail server is set up for quotes",
+        });
+    },
+  );
+
+  test(
+    "an empty cart, an address without @ and an unknown job are refused",
+    { tags: ["SV-10"] },
+    async () => {
+      const visitor = await startCart(noMailServer);
+
+      const empty = await visitor("POST", "/api/v1/cart/quote-emails", {
+        email: "kofi@example.com",
+      });
+      const noAt = await visitor("POST", "/api/v1/cart/quote-emails", {
+        email: "kofi",
+      });
+      const unknown = await visitor(
+        "GET",
+        "/api/v1/cart/quote-emails/no-such-job",
+      );
+
+      expect(empty.status).toBe(409);
+      expect((await empty.json()).error.code).toBe("cart_empty");
+      expect(noAt.status).toBe(400);
+      expect((await noAt.json()).error.code).toBe("invalid_email");
+      expect(unknown.status).toBe(404);
+      expect((await unknown.json()).error.code).toBe("not_found");
     },
   );
 });

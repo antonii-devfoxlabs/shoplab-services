@@ -310,8 +310,8 @@ the address of the job's status:
 curl -b cart.txt -i --json '{"email":"kofi@example.com"}' http://localhost:3570/api/v1/cart/quote-emails
 ```
 
-Its status goes from `queued` to `sending`, then to `sent` (or
-`failed`, with the `problem`); the email is then in Mailpit's inbox. In `docker compose`
-each job waits two seconds before its work (`QUOTE_EMAIL_WORK_MS`), as
-a job waits behind others in a real queue. The jobs live in the cart
-service's memory: a restart forgets them.
+Its status is `pending` until the work is done, then `sent` (or
+`failed`, with the `problem`); the email is then in Mailpit's inbox.
+In `docker compose` each job waits two seconds before its work
+(`QUOTE_EMAIL_WORK_MS`), as a job waits behind others in a real queue.
+The jobs live in the cart service's memory: a restart forgets them.

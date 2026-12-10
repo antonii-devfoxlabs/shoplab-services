@@ -33,7 +33,7 @@ describe("a quote email's request", () => {
 
 describe("a quote email's job", () => {
   test(
-    "is queued at once, and sent once its work is done",
+    "is pending at once, and sent once its work is done",
     { tags: ["SV-10"] },
     async () => {
       vi.useFakeTimers();
@@ -44,9 +44,9 @@ describe("a quote email's job", () => {
 
       const job = jobs.start("kofi@example.com", async () => quote);
 
-      expect(job.status).toBe("queued");
+      expect(job.status).toBe("pending");
       await vi.advanceTimersByTimeAsync(1999);
-      expect(jobs.find(job.id)?.status).toBe("queued");
+      expect(jobs.find(job.id)?.status).toBe("pending");
       await vi.advanceTimersByTimeAsync(1);
       expect(jobs.find(job.id)?.status).toBe("sent");
       expect(sent).toEqual(["kofi@example.com shoplab-quote-2026-12-10.pdf"]);
@@ -54,7 +54,7 @@ describe("a quote email's job", () => {
   );
 
   test(
-    "says sending while its email is on its way",
+    "stays pending while its email is on its way",
     { tags: ["SV-10"] },
     async () => {
       vi.useFakeTimers();
@@ -63,7 +63,7 @@ describe("a quote email's job", () => {
       const job = jobs.start("kofi@example.com", async () => quote);
       await vi.advanceTimersByTimeAsync(0);
 
-      expect(jobs.find(job.id)?.status).toBe("sending");
+      expect(jobs.find(job.id)?.status).toBe("pending");
     },
   );
 

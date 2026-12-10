@@ -1,11 +1,11 @@
 // Emailing a quote (SV-10) is a background job. The cart answers at
-// once that the job is queued, and the email goes later, when the job
-// runs. The job's status says where it is: queued, sending, then sent,
-// or failed with the problem.
+// once that it has the job, and the email goes later, when the job runs.
+// The job's status says where it is: pending until its work is done,
+// then sent, or failed with the problem.
 
 import { randomBytes } from "node:crypto";
 
-export type QuoteEmailStatus = "queued" | "sending" | "sent" | "failed";
+export type QuoteEmailStatus = "pending" | "sent" | "failed";
 
 export type QuoteEmailJob = {
   id: string;
@@ -56,7 +56,6 @@ export function quoteEmailJobs(
     job: QuoteEmailJob,
     makeQuote: () => Promise<QuoteFile>,
   ) {
-    job.status = "sending";
     try {
       await sendQuote(job.email, await makeQuote());
       job.status = "sent";
@@ -71,7 +70,7 @@ export function quoteEmailJobs(
       const job: QuoteEmailJob = {
         id: randomBytes(9).toString("base64url"),
         email,
-        status: "queued",
+        status: "pending",
       };
       jobs.set(job.id, job);
       // The job runs after the answer has gone back to the customer. It

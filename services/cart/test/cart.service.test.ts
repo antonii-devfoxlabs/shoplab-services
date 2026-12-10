@@ -430,7 +430,7 @@ describe("the quote by email", () => {
       });
 
       expect(answer.status).toBe(202);
-      expect((await answer.json()).job.status).toBe("queued");
+      expect((await answer.json()).job.status).toBe("pending");
       const location = answer.headers.get("location") ?? "";
       expect(location).toMatch(/^\/api\/v1\/cart\/quote-emails\/[\w-]+$/);
       await expect

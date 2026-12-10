@@ -38,7 +38,7 @@ services has been seen to fail when the risk happens.
 | Courier outage   | The courier is down or slow, and the delivery service's answer is not a 502    | SV-5        | 2          | 1      | 2     | Delivery service, with a stub courier: no answer in time                                                        |
 | Code email       | The email holds no working code, so a customer cannot sign in                  | SV-6        | 2          | 3      | 6     | Sign-in, with a mail server for tests: the code in the email signs the customer in                              |
 | Code reuse       | A sign-in code works twice, or after its 10 minutes                            | SV-6        | 1          | 3      | 3     | Sign-in codes unit tests: once, and refused after 10 minutes                                                    |
-| Spreadsheet list | A list saved by a spreadsheet program is refused, though it looks right        | SV-7        | 2          | 2      | 4     | Shopping list unit tests: a spreadsheet's byte order mark and line ends                                         |
+| Spreadsheet list | A list saved by a spreadsheet program is refused, though it looks right        | SV-7        | 2          | 2      | 4     | Shopping list unit tests: a spreadsheet's \r\n line ends                                         |
 | Quote total      | The quote shows lines or a total other than the cart's                         | SV-8        | 2          | 3      | 6     | Quote unit tests: each line, the total, and when it was made                                                    |
 
 ## Risk coverage

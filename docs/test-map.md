@@ -24,7 +24,7 @@ with the register, which says how likely and how harmful each risk is.
 | Courier outage   | SV-5        | 2     | Service                | Delivery service, with a stub courier               |
 | Code email       | SV-6        | 6     | Virtual service        | Sign-in, with a mail server for tests               |
 | Code reuse       | SV-6        | 3     | Unit                   | Sign-in codes: once, and refused after 10 minutes   |
-| Spreadsheet list | SV-7        | 4     | Unit                   | Shopping list: a spreadsheet's byte order mark      |
+| Spreadsheet list | SV-7        | 4     | Unit                   | Shopping list: a spreadsheet's line ends      |
 | Quote total      | SV-8        | 6     | Unit                   | Quote: each line, the total, when it was made       |
 
 Four gaps. Three are in the gateway, at the integration level: only

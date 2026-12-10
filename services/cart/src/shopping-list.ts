@@ -14,10 +14,9 @@ export type ListLine = {
 export type ListReading = { lines: ListLine[] } | { problem: string };
 
 export function readShoppingList(text: string): ListReading {
-  // A spreadsheet program saves CSV with a byte order mark first, three
-  // bytes no one sees, and may end its lines with \r\n
+  // A spreadsheet program may end each line with two characters, \r\n,
+  // where most code ends it with \n alone
   const rows = text
-    .replace(/^\uFEFF/, "")
     .split(/\r?\n/)
     .map((row, index) => ({ row, lineNumber: index + 1 }));
   if (rows[0].row !== listHeader) {

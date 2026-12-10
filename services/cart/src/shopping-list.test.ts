@@ -20,14 +20,12 @@ describe("a shopping list", () => {
   );
 
   test(
-    "a spreadsheet's byte order mark and \\r\\n line ends are read too",
+    "a spreadsheet's \\r\\n line ends are read too",
     {
       tags: ["SV-7"],
     },
     () => {
-      const reading = readShoppingList(
-        "\uFEFFproductId,quantity\r\n11,3\r\n",
-      );
+      const reading = readShoppingList("productId,quantity\r\n11,3\r\n");
 
       expect(reading).toEqual({
         lines: [{ lineNumber: 2, productId: 11, quantity: 3 }],

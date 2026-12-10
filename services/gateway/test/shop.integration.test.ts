@@ -45,6 +45,21 @@ describe("the shop API through the gateway", () => {
     },
   );
 
+  // Every test in this file shares one cart service, so this one reads
+  // the shop's settings and changes nothing
+  test(
+    "the shop's settings answer at the same address",
+    { tags: ["SV-9"] },
+    async () => {
+      const response = await fetch(`${shopUrl}/api/v1/settings`);
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        settings: { freeDeliveryFromCents: 5000, quoteDownload: true },
+      });
+    },
+  );
+
   test("a path no service owns is a 404", { tags: ["SV-2"] }, async () => {
     const response = await fetch(`${shopUrl}/api/v1/wishlist`);
     expect(response.status).toBe(404);

@@ -75,10 +75,13 @@ export function discountCents(
   return Math.round((subtotal * promo.goodsPercentOff) / 100);
 }
 
+// The shop may move its free-delivery line while it runs (SV-9), so a
+// caller can give the line it uses
 export function deliveryCents(
   goodsAfterDiscount: number,
   method: DeliveryMethod,
   promoCode: string | null,
+  freeFromCents = freeDeliveryFromCents,
 ): number {
   if (goodsAfterDiscount === 0) {
     return 0;
@@ -86,7 +89,7 @@ export function deliveryCents(
   if (promoCode !== null && promoCodes[promoCode]?.freeDelivery) {
     return 0;
   }
-  if (goodsAfterDiscount >= freeDeliveryFromCents) {
+  if (goodsAfterDiscount >= freeFromCents) {
     return 0;
   }
   return deliveryPrices[method];
@@ -96,10 +99,16 @@ export function priceCart(
   lines: PriceLine[],
   method: DeliveryMethod,
   promoCode: string | null,
+  freeFromCents = freeDeliveryFromCents,
 ): Price {
   const subtotal = subtotalCents(lines);
   const discount = discountCents(subtotal, promoCode);
-  const delivery = deliveryCents(subtotal - discount, method, promoCode);
+  const delivery = deliveryCents(
+    subtotal - discount,
+    method,
+    promoCode,
+    freeFromCents,
+  );
   return {
     subtotalCents: subtotal,
     discountCents: discount,

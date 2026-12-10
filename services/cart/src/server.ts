@@ -27,6 +27,11 @@ import {
 import { memoryCartStore, type CartStore } from "./cart-store.ts";
 import { fetchProduct } from "./catalogue-client.ts";
 import { quoteFileName, quotePdf } from "./quote.ts";
+import {
+  defaultSettings,
+  readSettingsChange,
+  type ShopSettings,
+} from "./settings.ts";
 import { readShoppingList } from "./shopping-list.ts";
 
 const cookieName = "shoplab_cart";
@@ -34,7 +39,13 @@ const cookieName = "shoplab_cart";
 // The largest shopping list the cart takes (SV-7): 100 kB
 export const maximumListBytes = 100_000;
 
-function cartBody(cart: Cart) {
+// The settings one cart lives by: the shop's, with the cart's own on top
+function settingsOf(cart: Cart, shop: ShopSettings): ShopSettings {
+  return { ...shop, ...cart.settings };
+}
+
+function cartBody(cart: Cart, shop: ShopSettings) {
+  const settings = settingsOf(cart, shop);
   const lines = cart.lines.map((line) => ({
     itemId: line.itemId,
     productId: line.product.id,
@@ -55,7 +66,13 @@ function cartBody(cart: Cart) {
       itemCount: itemCount(cart),
       promoCode: cart.promoCode,
       deliveryMethod: "courier",
-      price: priceCart(priceLines, "courier", cart.promoCode),
+      price: priceCart(
+        priceLines,
+        "courier",
+        cart.promoCode,
+        settings.freeDeliveryFromCents,
+      ),
+      settings,
     },
   };
 }
@@ -79,10 +96,26 @@ export function cartServer(
   catalogueUrl: string,
   store: CartStore = memoryCartStore(),
 ) {
+  // One copy of the settings for the whole shop, kept in memory: every
+  // cart reads it, and a restart of the service starts from the defaults
+  let shopSettings: ShopSettings = { ...defaultSettings };
+
   return serve(async (request) => {
     const url = new URL(request.url ?? "/", "http://cart");
     if (url.pathname === "/health") {
       return json(200, { status: "ok" });
+    }
+
+    // The shop's settings (SV-9): a change here reaches every cart
+    if (url.pathname === "/api/v1/settings") {
+      if (request.method === "PUT") {
+        const reading = readSettingsChange(await readJson(request));
+        if ("problem" in reading) {
+          return error(400, "invalid_settings", reading.problem);
+        }
+        shopSettings = { ...shopSettings, ...reading.change };
+      }
+      return json(200, { settings: shopSettings });
     }
 
     // A visitor without a cart cookie gets a new cart and the cookie
@@ -100,7 +133,7 @@ export function cartServer(
 
     const save = async (status: number, changed: Cart): Promise<Reply> => {
       await store.save(cartToken, changed);
-      return { status, body: cartBody(changed), headers };
+      return { status, body: cartBody(changed, shopSettings), headers };
     };
     const refuse = (reply: Reply): Reply => ({ ...reply, headers });
 
@@ -164,6 +197,19 @@ export function cartServer(
       return save(200, { ...cart, promoCode: check.code });
     }
 
+    // The cart's own settings (SV-9): they win for this cart alone
+    if (
+      url.pathname === "/api/v1/cart/settings" &&
+      request.method === "PUT"
+    ) {
+      const reading = readSettingsChange(await readJson(request));
+      if ("problem" in reading) {
+        return refuse(error(400, "invalid_settings", reading.problem));
+      }
+      const settings = { ...cart.settings, ...reading.change };
+      return save(200, { ...cart, settings });
+    }
+
     // A shopping list fills the cart whole, or not at all (SV-7)
     if (url.pathname === "/api/v1/cart/list" && request.method === "POST") {
       const form = await readForm(request);
@@ -214,8 +260,12 @@ export function cartServer(
       return save(201, filled);
     }
 
-    // The cart as a PDF file to download (SV-8)
-    if (url.pathname === "/api/v1/cart/quote" && request.method === "GET") {
+    // The cart as a PDF file to download (SV-8), while its flag is on
+    if (
+      url.pathname === "/api/v1/cart/quote" &&
+      request.method === "GET" &&
+      settingsOf(cart, shopSettings).quoteDownload
+    ) {
       if (cart.lines.length === 0) {
         return refuse(
           error(
@@ -229,7 +279,7 @@ export function cartServer(
       const fileName = quoteFileName(now);
       return {
         status: 200,
-        body: await quotePdf(cartBody(cart).cart, now),
+        body: await quotePdf(cartBody(cart, shopSettings).cart, now),
         headers: {
           ...headers,
           "content-type": "application/pdf",

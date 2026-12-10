@@ -1,6 +1,8 @@
 // The cart's rules (story SL-4 on /docs/requirements): lines, and the
 // quantity of each from 1 to 10
 
+import type { ShopSettings } from "./settings.ts";
+
 export type CartProduct = {
   id: number;
   name: string;
@@ -15,7 +17,13 @@ export type CartLine = {
   quantity: number;
 };
 
-export type Cart = { lines: CartLine[]; promoCode: string | null };
+export type Cart = {
+  lines: CartLine[];
+  promoCode: string | null;
+  // The cart's own value of a shop setting, which wins for this cart
+  // alone (SV-9). A cart saved before SV-9 has none.
+  settings?: Partial<ShopSettings>;
+};
 
 export const maximumQuantity = 10;
 

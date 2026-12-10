@@ -18,7 +18,8 @@ function serviceFor(path: string, routes: Routes): string | undefined {
   ) {
     return routes.catalogueUrl;
   }
-  if (path.startsWith("/api/v1/cart")) {
+  // The cart service also keeps the shop's settings (SV-9)
+  if (path.startsWith("/api/v1/cart") || path === "/api/v1/settings") {
     return routes.cartUrl;
   }
   if (path.startsWith("/api/v1/auth/")) {

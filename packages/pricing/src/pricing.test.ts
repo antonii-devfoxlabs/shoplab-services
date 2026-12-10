@@ -52,6 +52,11 @@ describe("delivery", { tags: ["SL-6"] }, () => {
   test("is 0 for an empty cart", () => {
     expect(deliveryCents(0, "courier", null)).toBe(0);
   });
+
+  test("is free from the line the shop sets", { tags: ["SV-9"] }, () => {
+    expect(deliveryCents(1999, "courier", null, 2000)).toBe(499);
+    expect(deliveryCents(2000, "courier", null, 2000)).toBe(0);
+  });
 });
 
 describe("a promo code", { tags: ["SL-5"] }, () => {

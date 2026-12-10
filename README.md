@@ -126,6 +126,30 @@ docker compose exec postgres psql -U shoplab -c "delete from carts where updated
 Keep the age longer than your longest run. A sweep with a shorter age,
 or with none, empties carts that a running test still uses.
 
+## The shop's settings
+
+The cart service keeps a few settings for the whole shop (SV-9): the
+free-delivery line, and a feature flag that turns the quote on or off.
+Read them:
+
+```bash
+curl http://localhost:3570/api/v1/settings
+```
+
+There is one copy, in the cart service's memory, for everyone who
+uses these services: every cart reads it, and a change reaches every
+cart at once. A restart of the cart service starts from the defaults.
+Change one with a `PUT` of JSON:
+
+```bash
+curl -X PUT http://localhost:3570/api/v1/settings -H "content-type: application/json" -d "{\"freeDeliveryFromCents\": 5000}"
+```
+
+A cart may hold its own value of any setting, which wins for that
+cart alone: `PUT /api/v1/cart/settings`, with the cart's cookie. A
+test that needs a setting at one value sets it there, on its own
+cart, and changes nothing anyone else reads.
+
 ## Coverage
 
 `npm run check` also measures **code coverage**: which statements,

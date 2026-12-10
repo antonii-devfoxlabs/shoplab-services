@@ -209,6 +209,127 @@ describe("files: a shopping list and a quote", () => {
   );
 });
 
+// The shop's settings (SV-9): one copy for every cart, and a cart's own
+// value, which wins for that cart alone
+describe("the shop's settings", () => {
+  // A visitor sends a request with its own cart cookie, once it has one
+  type Visitor = (
+    method: string,
+    path: string,
+    body?: unknown,
+  ) => Promise<Response>;
+
+  // Starts the cart, and gives back a way to make a new visitor
+  async function startCart(): Promise<() => Visitor> {
+    const standIn = serve(async (request) =>
+      fakeCatalogue([deskMat])(request.url ?? "/"),
+    );
+    const cart = cartServer(await listen(standIn, 0));
+    const cartUrl = await listen(cart, 0);
+    running.push(cart, standIn);
+    return () => {
+      let cookie = "";
+      return async (method: string, path: string, body?: unknown) => {
+        const response = await fetch(`${cartUrl}${path}`, {
+          method,
+          headers: { "content-type": "application/json", cookie },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+        const setCookie = response.headers.get("set-cookie");
+        if (setCookie !== null) {
+          cookie = setCookie.split(";")[0];
+        }
+        return response;
+      };
+    };
+  }
+
+  async function deliveryCentsAfterAddingDeskMat(visitor: Visitor) {
+    const response = await visitor("POST", "/api/v1/cart/items", {
+      productId: 11,
+    });
+    return (await response.json()).cart.price.deliveryCents;
+  }
+
+  test(
+    "a change to the shop's settings reaches every cart",
+    { tags: ["SV-9"] },
+    async () => {
+      const newVisitor = await startCart();
+      const marketing = newVisitor();
+      const customer = newVisitor();
+
+      await marketing("PUT", "/api/v1/settings", {
+        freeDeliveryFromCents: 2000,
+      });
+
+      expect(await deliveryCentsAfterAddingDeskMat(customer)).toBe(0);
+    },
+  );
+
+  test(
+    "a cart's own setting wins for that cart alone",
+    { tags: ["SV-9"] },
+    async () => {
+      const newVisitor = await startCart();
+      const pinned = newVisitor();
+      const other = newVisitor();
+
+      await pinned("PUT", "/api/v1/cart/settings", {
+        freeDeliveryFromCents: 2000,
+      });
+
+      expect(await deliveryCentsAfterAddingDeskMat(pinned)).toBe(0);
+      expect(await deliveryCentsAfterAddingDeskMat(other)).toBe(499);
+    },
+  );
+
+  test(
+    "with the quote switched off, only a cart that keeps it on has one",
+    { tags: ["SV-9", "SV-8"] },
+    async () => {
+      const newVisitor = await startCart();
+      const keepsQuote = newVisitor();
+      const other = newVisitor();
+      await keepsQuote("PUT", "/api/v1/cart/settings", {
+        quoteDownload: true,
+      });
+      await keepsQuote("POST", "/api/v1/cart/items", { productId: 11 });
+      await other("POST", "/api/v1/cart/items", { productId: 11 });
+
+      await other("PUT", "/api/v1/settings", { quoteDownload: false });
+
+      expect((await keepsQuote("GET", "/api/v1/cart/quote")).status).toBe(
+        200,
+      );
+      expect((await other("GET", "/api/v1/cart/quote")).status).toBe(404);
+    },
+  );
+
+  test(
+    "a setting of the wrong type changes nothing",
+    { tags: ["SV-9"] },
+    async () => {
+      const visitor = (await startCart())();
+
+      const forShop = await visitor("PUT", "/api/v1/settings", {
+        quoteDownload: "no",
+      });
+      const forCart = await visitor("PUT", "/api/v1/cart/settings", {
+        freeDeliveryFromCents: -1,
+      });
+
+      expect(forShop.status).toBe(400);
+      expect((await forShop.json()).error.code).toBe("invalid_settings");
+      expect(forCart.status).toBe(400);
+      const shop = await visitor("GET", "/api/v1/settings");
+      expect(await shop.json()).toEqual({
+        settings: { freeDeliveryFromCents: 5000, quoteDownload: true },
+      });
+    },
+  );
+});
+
 // SPRING25 works through 31 May 2025, a day in UTC (SL-5). The cart asks
 // the clock for today's date, so these tests set the clock: the cart
 // then lives on the day each test chooses, whatever today is.

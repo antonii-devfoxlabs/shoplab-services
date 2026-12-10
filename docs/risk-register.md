@@ -40,12 +40,13 @@ services has been seen to fail when the risk happens.
 | Code reuse       | A sign-in code works twice, or after its 10 minutes                            | SV-6        | 1          | 3      | 3     | Sign-in codes unit tests: once, and refused after 10 minutes                                                    |
 | Spreadsheet list | A list saved by a spreadsheet program is refused, though it looks right        | SV-7        | 2          | 2      | 4     | Shopping list unit tests: a spreadsheet's \r\n line ends                                                        |
 | Quote total      | The quote shows lines or a total other than the cart's                         | SV-8        | 2          | 3      | 6     | Quote unit tests: each line, the total, and when it was made                                                    |
+| Setting leak     | A cart's own setting changes the shop's, or another cart's                     | SV-9        | 2          | 3      | 6     | Cart service: a cart's own setting wins for that cart alone                                                     |
 
 ## Risk coverage
 
 Risk coverage counts the risks above that are covered, each weighed by
-its score. Fourteen of the eighteen risks are covered: 57 of their 75
-points, or 76%. The 18 points left are the gateway's three other risks
+its score. Fifteen of the nineteen risks are covered: 63 of their 81
+points, or 78%. The 18 points left are the gateway's three other risks
 and Courier drift. Only a test against the courier's own sandbox can
 see Courier drift; it runs on a schedule, not on every change (README,
 "Third parties").

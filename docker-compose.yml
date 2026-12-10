@@ -105,6 +105,10 @@ services:
   # http://localhost:3576; the services send to it by SMTP on port 1025.
   mail:
     image: axllent/mailpit:v1.34.1
+    environment:
+      # Chaos lets a test make the mail server refuse emails, through
+      # Mailpit's API, while its inbox still answers. Off until asked for.
+      MP_ENABLE_CHAOS: "true"
     ports: ["3576:8025"]
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]

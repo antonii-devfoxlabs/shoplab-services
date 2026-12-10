@@ -321,3 +321,18 @@ QUOTE_EMAIL_WORK_MS=12000 docker compose up --wait cart
 ```
 
 The jobs live in the cart service's memory: a restart forgets them.
+
+To see a job fail, make Mailpit refuse every email while its inbox
+still answers. Mailpit calls this **Chaos**; `docker compose` turns it
+on (`MP_ENABLE_CHAOS`), and nothing is refused until you ask:
+
+```bash
+curl -X PUT -d @docs/examples/mail-refuses.json http://localhost:3576/api/v1/chaos
+```
+
+Each email the cart sends is then refused with `451 Chaos sender
+error`, and the job says `failed`. Put it back with:
+
+```bash
+curl -X PUT -d @docs/examples/mail-accepts.json http://localhost:3576/api/v1/chaos
+```

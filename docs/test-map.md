@@ -38,12 +38,12 @@ automation backlog; Outage error is below its line.
 | ----------- | ----- |
 | Unit        | 25    |
 | Component   | 2     |
-| Service     | 6     |
-| Database    | 3     |
+| Service     | 8     |
+| Database    | 4     |
 | Contract    | 2     |
 | Integration | 5     |
 
-43 tests. The pricing rules and the cart's rules sit on a wide unit
+46 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

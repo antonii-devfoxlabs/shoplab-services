@@ -2,7 +2,7 @@
 // answers in place of the catalogue service, so each test decides what
 // the catalogue says.
 
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   close,
   error,
@@ -103,6 +103,56 @@ describe("the cart service", () => {
       expect(response.status).toBe(201);
       const body = await response.json();
       expect(body.cart.lines[0].unitPriceCents).toBe(2200);
+    },
+  );
+});
+
+// SPRING25 works through 31 May 2025, a day in UTC (SL-5). The cart asks
+// the clock for today's date, so these tests set the clock: the cart
+// then lives on the day each test chooses, whatever today is.
+describe("a promo code's last day", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // Starts a new cart, and applies a promo code as a new visitor. A
+  // promo code needs nothing from the catalogue: any stand-in will do.
+  async function applyPromoCode(code: string) {
+    const standIn = serve(async () => json(200, {}));
+    const cart = cartServer(await listen(standIn, 0));
+    const cartUrl = await listen(cart, 0);
+    running.push(cart, standIn);
+    return fetch(`${cartUrl}/api/v1/cart/promo`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+  }
+
+  test(
+    "SPRING25 works to the last second of 31 May, in UTC",
+    { tags: ["SL-5"] },
+    async () => {
+      vi.setSystemTime(new Date("2025-05-31T23:59:59Z"));
+
+      const response = await applyPromoCode("SPRING25");
+
+      expect(response.status).toBe(200);
+    },
+  );
+
+  test(
+    "SPRING25 is refused from 1 June, in UTC",
+    { tags: ["SL-5"] },
+    async () => {
+      vi.setSystemTime(new Date("2025-06-01T00:00:00Z"));
+
+      const response = await applyPromoCode("SPRING25");
+
+      expect(response.status).toBe(400);
+      expect((await response.json()).error.message).toBe(
+        "This promo code has expired",
+      );
     },
   );
 });

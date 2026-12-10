@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   checkPromoCode,
   deliveryCents,
+  deliveryPrices,
   discountCents,
   priceCart,
   subtotalCents,
@@ -33,12 +34,12 @@ describe("the discount", { tags: ["SL-5"] }, () => {
 
 describe("delivery", { tags: ["SL-6"] }, () => {
   test("by courier costs 4.99", () => {
-    expect(deliveryCents(2000, "courier", null)).toBe(499);
+    expect(deliveryCents(2000, "courier", null)).toBe(deliveryPrices.courier);
   });
 
   test("by post costs 3.49 and to a pickup point 2.49", () => {
-    expect(deliveryCents(2000, "post", null)).toBe(349);
-    expect(deliveryCents(2000, "pickup", null)).toBe(249);
+    expect(deliveryCents(2000, "post", null)).toBe(deliveryPrices.post);
+    expect(deliveryCents(2000, "pickup", null)).toBe(deliveryPrices.pickup);
   });
 
   test("is free when the goods cost 60.00", () => {
@@ -76,8 +77,8 @@ describe("the price of a cart", { tags: ["SL-4", "SL-6"] }, () => {
     expect(priceCart(lines, "courier", null)).toEqual({
       subtotalCents: 2200,
       discountCents: 0,
-      deliveryCents: 499,
-      totalCents: 2699,
+      deliveryCents: deliveryPrices.courier,
+      totalCents: 2200 + deliveryPrices.courier,
     });
   });
 
@@ -90,8 +91,8 @@ describe("the price of a cart", { tags: ["SL-4", "SL-6"] }, () => {
       expect(priceCart(lines, "courier", "WELCOME10")).toEqual({
         subtotalCents: 5000,
         discountCents: 500,
-        deliveryCents: 499,
-        totalCents: 4999,
+        deliveryCents: deliveryPrices.courier,
+        totalCents: 4500 + deliveryPrices.courier,
       });
     },
   );

@@ -7,6 +7,7 @@ import type { IncomingMessage } from "node:http";
 import {
   error,
   json,
+  readForm,
   readJson,
   serve,
   type Reply,
@@ -25,8 +26,13 @@ import {
 } from "./cart.ts";
 import { memoryCartStore, type CartStore } from "./cart-store.ts";
 import { fetchProduct } from "./catalogue-client.ts";
+import { quoteFileName, quotePdf } from "./quote.ts";
+import { readShoppingList } from "./shopping-list.ts";
 
 const cookieName = "shoplab_cart";
+
+// The largest shopping list the cart takes (SV-7): 100 kB
+export const maximumListBytes = 100_000;
 
 function cartBody(cart: Cart) {
   const lines = cart.lines.map((line) => ({
@@ -156,6 +162,79 @@ export function cartServer(
         return refuse(error(400, "promo_refused", check.message));
       }
       return save(200, { ...cart, promoCode: check.code });
+    }
+
+    // A shopping list fills the cart whole, or not at all (SV-7)
+    if (url.pathname === "/api/v1/cart/list" && request.method === "POST") {
+      const form = await readForm(request);
+      const file = form?.get("list");
+      if (!(file instanceof File)) {
+        return refuse(
+          error(400, "invalid_list", "Send the list as a file named list"),
+        );
+      }
+      if (file.size > maximumListBytes) {
+        return refuse(
+          error(413, "file_too_large", "The list is larger than 100 kB"),
+        );
+      }
+      const reading = readShoppingList(await file.text());
+      if ("problem" in reading) {
+        return refuse(error(400, "invalid_list", reading.problem));
+      }
+      // One line the cart cannot take refuses the whole list, by its number
+      const refuseLine = (lineNumber: number, problem: string) =>
+        refuse(error(400, "invalid_list", `Line ${lineNumber}: ${problem}`));
+      let filled = cart;
+      for (const line of reading.lines) {
+        const lookup = await fetchProduct(catalogueUrl, line.productId);
+        if (!lookup.found) {
+          return refuseLine(
+            line.lineNumber,
+            `no product has the id ${line.productId}`,
+          );
+        }
+        if (!lookup.inStock) {
+          return refuseLine(
+            line.lineNumber,
+            `${lookup.product.name} is out of stock`,
+          );
+        }
+        const change = addProduct(
+          filled,
+          lookup.product,
+          line.quantity,
+          await store.nextItemId(),
+        );
+        if ("problem" in change) {
+          return refuseLine(line.lineNumber, change.problem);
+        }
+        filled = change.cart;
+      }
+      return save(201, filled);
+    }
+
+    // The cart as a PDF file to download (SV-8)
+    if (url.pathname === "/api/v1/cart/quote" && request.method === "GET") {
+      if (cart.lines.length === 0) {
+        return refuse(
+          error(
+            409,
+            "cart_empty",
+            "The cart is empty: there is nothing to quote",
+          ),
+        );
+      }
+      const now = new Date();
+      return {
+        status: 200,
+        body: await quotePdf(cartBody(cart).cart, now),
+        headers: {
+          ...headers,
+          "content-type": "application/pdf",
+          "content-disposition": `attachment; filename="${quoteFileName(now)}"`,
+        },
+      };
     }
 
     return refuse(

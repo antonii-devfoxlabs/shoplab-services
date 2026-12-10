@@ -54,6 +54,12 @@ jobs:
       - name: Ask for a sign-in code through the gateway
         run: curl --fail --silent --json '{"email":"lucia@example.com"}' http://localhost:3570/api/v1/auth/sign-in-codes
 
+      - name: Fill a cart from a shopping list, then download its quote
+        run: |
+          curl --fail --silent -c cart.txt -F "list=@docs/examples/office-list.csv" http://localhost:3570/api/v1/cart/list
+          curl --fail --silent -b cart.txt -o quote.pdf http://localhost:3570/api/v1/cart/quote
+          head -c 5 quote.pdf | grep -q "%PDF-"
+
       - name: Stop the services
         if: ${{ !cancelled() }}
         run: docker compose down

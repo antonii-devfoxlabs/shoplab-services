@@ -79,6 +79,11 @@ export function gatewayServer(
         "content-type":
           answer.headers.get("content-type") ?? "application/json",
       };
+      // A file to download says so, and names itself, in this header
+      const disposition = answer.headers.get("content-disposition");
+      if (disposition !== null) {
+        headers["content-disposition"] = disposition;
+      }
       const setCookie = answer.headers.get("set-cookie");
       if (setCookie !== null) {
         headers["set-cookie"] = setCookie;

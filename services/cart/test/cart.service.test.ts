@@ -11,7 +11,7 @@ import {
   serve,
   type Reply,
 } from "../../../packages/http/src/http.ts";
-import { cartServer } from "../src/server.ts";
+import { cartServer, maximumListBytes } from "../src/server.ts";
 
 // A stand-in for the catalogue gets the path the cart asks for, such
 // as /api/v1/products/11, and gives back the answer
@@ -103,6 +103,108 @@ describe("the cart service", () => {
       expect(response.status).toBe(201);
       const body = await response.json();
       expect(body.cart.lines[0].unitPriceCents).toBe(2200);
+    },
+  );
+});
+
+// A shopping list fills the cart (SV-7), and the cart comes back as a
+// quote to download (SV-8). Each test sends the file a browser would.
+describe("files: a shopping list and a quote", () => {
+  const cableOrganizer = {
+    ...deskMat,
+    id: 10,
+    slug: "cable-organizer",
+    name: "Cable Organizer",
+    price: 9.99,
+  };
+
+  // Starts the cart, and gives back its address
+  async function startCart() {
+    const standIn = serve(async (request) =>
+      fakeCatalogue([deskMat, cableOrganizer])(request.url ?? "/"),
+    );
+    const cart = cartServer(await listen(standIn, 0));
+    const cartUrl = await listen(cart, 0);
+    running.push(cart, standIn);
+    return cartUrl;
+  }
+
+  // Sends a file as the field "list" of a form, as a browser sends it
+  function uploadList(cartUrl: string, file: Blob, cookie = "") {
+    const form = new FormData();
+    form.append("list", file, "office-list.csv");
+    return fetch(`${cartUrl}/api/v1/cart/list`, {
+      method: "POST",
+      headers: { cookie },
+      body: form,
+    });
+  }
+
+  test("a shopping list fills the cart", { tags: ["SV-7"] }, async () => {
+    const cartUrl = await startCart();
+    const list = new Blob(["productId,quantity\n11,3\n10,4\n"], {
+      type: "text/csv",
+    });
+
+    const response = await uploadList(cartUrl, list);
+
+    expect(response.status).toBe(201);
+    const body = await response.json();
+    expect(body.cart.itemCount).toBe(7);
+  });
+
+  test(
+    "a list with a product the shop does not sell is refused by its line",
+    { tags: ["SV-7"] },
+    async () => {
+      const cartUrl = await startCart();
+      const list = new Blob(["productId,quantity\n11,3\n999,1\n"]);
+
+      const response = await uploadList(cartUrl, list);
+
+      expect(response.status).toBe(400);
+      expect((await response.json()).error.message).toBe(
+        "Line 3: no product has the id 999",
+      );
+    },
+  );
+
+  test(
+    "a list larger than 100 kB is refused",
+    { tags: ["SV-7"] },
+    async () => {
+      const cartUrl = await startCart();
+      const list = new Blob([new Uint8Array(maximumListBytes + 1)]);
+
+      const response = await uploadList(cartUrl, list);
+
+      expect(response.status).toBe(413);
+      expect((await response.json()).error.code).toBe("file_too_large");
+    },
+  );
+
+  test(
+    "the quote comes as a PDF file to download",
+    {
+      tags: ["SV-8"],
+    },
+    async () => {
+      const cartUrl = await startCart();
+      const list = new Blob(["productId,quantity\n11,3\n"]);
+      const filled = await uploadList(cartUrl, list);
+      const cookie = filled.headers.get("set-cookie")?.split(";")[0] ?? "";
+
+      const response = await fetch(`${cartUrl}/api/v1/cart/quote`, {
+        headers: { cookie },
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("application/pdf");
+      expect(response.headers.get("content-disposition")).toMatch(
+        /^attachment; filename="shoplab-quote-\d{4}-\d{2}-\d{2}\.pdf"$/,
+      );
+      const start = Buffer.from(await response.arrayBuffer()).subarray(0, 5);
+      expect(start.toString()).toBe("%PDF-");
     },
   );
 });

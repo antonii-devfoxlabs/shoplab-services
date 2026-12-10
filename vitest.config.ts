@@ -19,6 +19,8 @@ export default defineConfig({
       { name: "SV-4", description: "An address the courier does not serve" },
       { name: "SV-5", description: "A courier that does not answer" },
       { name: "SV-6", description: "Sign in with a code sent by email" },
+      { name: "SV-7", description: "Fill the cart from a shopping list" },
+      { name: "SV-8", description: "Download a quote for the cart" },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {

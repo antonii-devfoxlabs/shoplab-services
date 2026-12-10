@@ -246,3 +246,31 @@ to **Mailpit**, a mail server for tests: it keeps every email in one
 inbox and sends none on. Read the inbox at <http://localhost:3576>, or
 through its API. The service refuses to start without `MAIL_HOST` and
 `MAIL_PORT`, so no run can email a real person by mistake.
+
+## Files
+
+The cart takes a file and gives one back, through the gateway:
+
+- **A shopping list** (SV-7): a CSV file of up to 100 kB. Its first
+  line is `productId,quantity`, then one product per line, as in
+  `docs/examples/office-list.csv`. The list fills the cart whole, or
+  not at all.
+- **A quote** (SV-8): the cart as a PDF file to download, with each
+  line, the total and the moment it was made.
+
+With the services running, upload the list. `-F` sends a form with the
+file in it, as a browser does, and `-c` keeps the cart's cookie:
+
+```bash
+curl -c cart.txt -F "list=@docs/examples/office-list.csv" http://localhost:3570/api/v1/cart/list
+```
+
+Then download the quote for that cart:
+
+```bash
+curl -b cart.txt -o quote.pdf http://localhost:3570/api/v1/cart/quote
+```
+
+A quote says when it was made, so two quotes of one cart differ, byte
+for byte. Its unit test makes two at one moment it chooses, and only
+there are they the same file.

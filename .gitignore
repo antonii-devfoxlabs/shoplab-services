@@ -3,3 +3,6 @@ coverage/
 reports/
 .stryker-tmp/
 .vitest/
+# What the curl examples of the README save
+cart.txt
+quote.pdf

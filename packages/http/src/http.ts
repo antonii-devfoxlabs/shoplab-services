@@ -10,6 +10,8 @@ import {
 } from "node:http";
 import type { AddressInfo } from "node:net";
 
+// A reply's body is JSON, or the bytes of a file (a Uint8Array), which
+// go out as they are, with the content-type the reply's headers give
 export type Reply = {
   status: number;
   body: unknown;
@@ -26,13 +28,17 @@ export function error(status: number, code: string, message: string): Reply {
   return { status, body: { error: { code, message } } };
 }
 
-// Reads a JSON body; undefined when there is none or it is not JSON
-export async function readJson(request: IncomingMessage): Promise<unknown> {
+async function readBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) {
     chunks.push(chunk as Buffer);
   }
-  const text = Buffer.concat(chunks).toString("utf8");
+  return Buffer.concat(chunks);
+}
+
+// Reads a JSON body; undefined when there is none or it is not JSON
+export async function readJson(request: IncomingMessage): Promise<unknown> {
+  const text = (await readBody(request)).toString("utf8");
   if (text === "") {
     return undefined;
   }
@@ -43,11 +49,32 @@ export async function readJson(request: IncomingMessage): Promise<unknown> {
   }
 }
 
+// Reads a form a browser sends with files in it (multipart/form-data);
+// undefined when the body is not one. Node's own Request reads it.
+export async function readForm(
+  request: IncomingMessage,
+): Promise<FormData | undefined> {
+  const body = await readBody(request);
+  try {
+    return await new Request("http://form", {
+      method: "POST",
+      headers: { "content-type": request.headers["content-type"] ?? "" },
+      body: new Uint8Array(body),
+    }).formData();
+  } catch {
+    return undefined;
+  }
+}
+
 function send(response: ServerResponse, reply: Reply): void {
   response.writeHead(reply.status, {
     "content-type": "application/json",
     ...reply.headers,
   });
+  if (reply.body instanceof Uint8Array) {
+    response.end(reply.body);
+    return;
+  }
   response.end(JSON.stringify(reply.body));
 }
 

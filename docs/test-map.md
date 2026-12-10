@@ -6,28 +6,29 @@ with the register, which says how likely and how harmful each risk is.
 
 ## Each risk at its level
 
-| Risk             | Requirement | Score | Cheapest level         | Covered by                                                  |
-| ---------------- | ----------- | ----- | ---------------------- | ----------------------------------------------------------- |
-| Price unit       | SL-4        | 6     | Service                | Cart service: euros become cents                            |
-| Gateway cookie   | SL-4        | 6     | Integration            | **Gap**                                                     |
-| Slow service     | SV-1        | 6     | Integration            | Gateway: a service that does not answer                     |
-| Category route   | SL-3        | 4     | Integration            | **Gap**                                                     |
-| Seam drift       | SL-4        | 4     | Contract               | Contract between the cart and the catalogue                 |
-| Database types   | SL-4        | 4     | Database               | Cart store in Postgres: item ids                            |
-| Delivery price   | SL-6        | 3     | Unit                   | Pricing: delivery                                           |
-| Cart memory      | SL-4        | 3     | Database               | Cart store in Postgres: a cart outlives the service         |
-| Out of stock     | SL-3        | 2     | Service                | Cart service: a product out of stock is refused             |
-| Outage error     | SV-3        | 2     | Integration            | **Gap**, accepted for now                                   |
-| Courier form     | SL-7        | 6     | Virtual service        | Delivery, with the courier's virtual service                |
-| Courier drift    | SL-7        | 6     | Sandbox, on a schedule | **Gap**                                                     |
-| Refused address  | SV-4        | 2     | Service                | Delivery service, with a stub courier                       |
-| Courier outage   | SV-5        | 2     | Service                | Delivery service, with a stub courier                       |
-| Code email       | SV-6        | 6     | Virtual service        | Sign-in, with a mail server for tests                       |
-| Code reuse       | SV-6        | 3     | Unit                   | Sign-in codes: once, and refused after 10 minutes           |
-| Spreadsheet list | SV-7        | 4     | Unit                   | Shopping list: a spreadsheet's line ends                    |
-| Quote total      | SV-8        | 6     | Unit                   | Quote: each line, the total, when it was made               |
-| Setting leak     | SV-9        | 6     | Service                | Cart service: a cart's own setting wins for that cart alone |
-| Silent quote     | SV-10       | 4     | Service                | Cart service: a job whose email cannot go says failed       |
+| Risk             | Requirement | Score | Cheapest level         | Covered by                                                   |
+| ---------------- | ----------- | ----- | ---------------------- | ------------------------------------------------------------ |
+| Price unit       | SL-4        | 6     | Service                | Cart service: euros become cents                             |
+| Gateway cookie   | SL-4        | 6     | Integration            | **Gap**                                                      |
+| Slow service     | SV-1        | 6     | Integration            | Gateway: a service that does not answer                      |
+| Category route   | SL-3        | 4     | Integration            | **Gap**                                                      |
+| Seam drift       | SL-4        | 4     | Contract               | Contract between the cart and the catalogue                  |
+| Database types   | SL-4        | 4     | Database               | Cart store in Postgres: item ids                             |
+| Delivery price   | SL-6        | 3     | Unit                   | Pricing: delivery                                            |
+| Cart memory      | SL-4        | 3     | Database               | Cart store in Postgres: a cart outlives the service          |
+| Out of stock     | SL-3        | 2     | Service                | Cart service: a product out of stock is refused              |
+| Outage error     | SV-3        | 2     | Integration            | **Gap**, accepted for now                                    |
+| Courier form     | SL-7        | 6     | Virtual service        | Delivery, with the courier's virtual service                 |
+| Courier drift    | SL-7        | 6     | Sandbox, on a schedule | **Gap**                                                      |
+| Refused address  | SV-4        | 2     | Service                | Delivery service, with a stub courier                        |
+| Courier outage   | SV-5        | 2     | Service                | Delivery service, with a stub courier                        |
+| Code email       | SV-6        | 6     | Virtual service        | Sign-in, with a mail server for tests                        |
+| Code reuse       | SV-6        | 3     | Unit                   | Sign-in codes: once, and refused after 10 minutes            |
+| Spreadsheet list | SV-7        | 4     | Unit                   | Shopping list: a spreadsheet's line ends                     |
+| Quote total      | SV-8        | 6     | Unit                   | Quote: each line, the total, when it was made                |
+| Setting leak     | SV-9        | 6     | Service                | Cart service: a cart's own setting wins for that cart alone  |
+| Silent quote     | SV-10       | 4     | Service                | Cart service: a job whose email cannot go says failed        |
+| Open test door   | SV-11       | 6     | Service                | Catalogue service: the test door is shut unless hooks are on |
 
 Four gaps. Three are in the gateway, at the integration level: only
 the services running together show them. Gateway cookie and Category
@@ -51,13 +52,13 @@ written.
 | --------------- | ----- |
 | Unit            | 48    |
 | Component       | 2     |
-| Service         | 25    |
+| Service         | 28    |
 | Database        | 4     |
 | Virtual service | 4     |
 | Contract        | 2     |
-| Integration     | 7     |
+| Integration     | 8     |
 
-92 tests. The pricing rules and the cart's rules sit on a wide unit
+96 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

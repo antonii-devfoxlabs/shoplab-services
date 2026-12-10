@@ -8,7 +8,8 @@ import { cartServer } from "../../cart/src/server.ts";
 import { catalogueServer } from "../../catalogue/src/server.ts";
 import { gatewayServer } from "../src/server.ts";
 
-const catalogue = catalogueServer();
+// The test door is open, as in docker compose (SV-11)
+const catalogue = catalogueServer({ testHooks: true });
 let cart: ReturnType<typeof cartServer>;
 let gateway: ReturnType<typeof gatewayServer>;
 let shopUrl = "";
@@ -83,6 +84,27 @@ describe("the shop API through the gateway", () => {
       expect(answer.status).toBe(202);
       expect(job.status).toBe(200);
       expect((await job.json()).job.email).toBe("kofi@example.com");
+    },
+  );
+
+  test(
+    "a product made through the test door is in the catalogue",
+    { tags: ["SV-11"] },
+    async () => {
+      const made = await fetch(`${shopUrl}/api/v1/test/products`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Garden Kit 2b9c",
+          category: "garden",
+          price: 7,
+        }),
+      });
+      const { id } = await made.json();
+      const product = await fetch(`${shopUrl}/api/v1/products/${id}`);
+
+      expect(made.status).toBe(201);
+      expect((await product.json()).name).toBe("Garden Kit 2b9c");
     },
   );
 

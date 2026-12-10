@@ -42,12 +42,13 @@ services has been seen to fail when the risk happens.
 | Quote total      | The quote shows lines or a total other than the cart's                         | SV-8        | 2          | 3      | 6     | Quote unit tests: each line, the total, and when it was made                                                    |
 | Setting leak     | A cart's own setting changes the shop's, or another cart's                     | SV-9        | 2          | 3      | 6     | Cart service: a cart's own setting wins for that cart alone                                                     |
 | Silent quote     | A quote email never goes, and its job does not say so                          | SV-10       | 2          | 2      | 4     | Cart service: a job whose email cannot go says failed, and why                                                  |
+| Open test door   | The test door answers in production, so anyone can add products at any price   | SV-11       | 2          | 3      | 6     | Catalogue service: the test door is shut unless test hooks are on                                               |
 
 ## Risk coverage
 
 Risk coverage counts the risks above that are covered, each weighed by
-its score. Sixteen of the twenty risks are covered: 67 of their 85
-points, or 79%. The 18 points left are the gateway's three other risks
+its score. Seventeen of the twenty-one risks are covered: 73 of their 91
+points, or 80%. The 18 points left are the gateway's three other risks
 and Courier drift. Only a test against the courier's own sandbox can
 see Courier drift; it runs on a schedule, not on every change (README,
 "Third parties").

@@ -336,3 +336,25 @@ error`, and the job says `failed`. Put it back with:
 ```bash
 curl -X PUT -d @docs/examples/mail-accepts.json http://localhost:3576/api/v1/chaos
 ```
+
+## A test door
+
+A test often needs data no customer could make: a product of its own,
+which nobody else's test changes. These services are a test
+environment, so the catalogue opens a **test door** for that (SV-11):
+
+```bash
+curl -i --json @docs/examples/test-product.json http://localhost:3570/api/v1/test/products
+```
+
+It answers 201 with the new product, which the catalogue then lists
+like any other, until the catalogue restarts. `docker compose` opens
+the door with `TEST_HOOKS=on`. Production never sets it, and there
+every `/api/v1/test/` address is 404, as if it did not exist. To see
+the services as production has them, start the catalogue with it off:
+
+```bash
+TEST_HOOKS=off docker compose up --wait catalogue
+```
+
+A service test checks that the door is shut unless `TEST_HOOKS=on`.

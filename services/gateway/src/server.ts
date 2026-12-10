@@ -14,7 +14,10 @@ export type Routes = {
 function serviceFor(path: string, routes: Routes): string | undefined {
   if (
     path.startsWith("/api/v1/products") ||
-    path.startsWith("/api/v1/categories")
+    path.startsWith("/api/v1/categories") ||
+    // The catalogue's test door (SV-11); the catalogue keeps it shut
+    // unless its environment opens it
+    path === "/api/v1/test/products"
   ) {
     return routes.catalogueUrl;
   }

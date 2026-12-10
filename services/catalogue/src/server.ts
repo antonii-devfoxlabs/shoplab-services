@@ -3,11 +3,17 @@
 import {
   error,
   json,
+  readJson,
   serve,
   type Reply,
 } from "../../../packages/http/src/http.ts";
 import { findProducts, readProductQuery } from "./catalogue.ts";
-import { categories, products, type Product } from "./products.ts";
+import {
+  categories,
+  products as knownProducts,
+  type Product,
+} from "./products.ts";
+import { readTestProduct } from "./test-products.ts";
 
 // A product as the API documentation describes it: the price in euros
 function productBody(product: Product) {
@@ -24,7 +30,10 @@ function productBody(product: Product) {
   };
 }
 
-function productList(parameters: URLSearchParams): Reply {
+function productList(
+  products: Product[],
+  parameters: URLSearchParams,
+): Reply {
   const query = readProductQuery(parameters);
   if ("problem" in query) {
     return error(400, "invalid_query", query.problem);
@@ -33,7 +42,7 @@ function productList(parameters: URLSearchParams): Reply {
   return json(200, { ...page, products: page.products.map(productBody) });
 }
 
-function oneProduct(id: string): Reply {
+function oneProduct(products: Product[], id: string): Reply {
   if (!/^[1-9][0-9]*$/.test(id)) {
     return error(400, "invalid_id", "The id must be a positive whole number");
   }
@@ -44,9 +53,36 @@ function oneProduct(id: string): Reply {
   return json(200, productBody(product));
 }
 
-export function catalogueServer() {
+export type CatalogueOptions = {
+  // The test door (SV-11): on only where TEST_HOOKS=on, in a test
+  // environment. Off, its address does not exist.
+  testHooks?: boolean;
+};
+
+export function catalogueServer({
+  testHooks = false,
+}: CatalogueOptions = {}) {
+  // Each server keeps its own list, so a product a test makes stays in
+  // the server it was made in
+  const products = [...knownProducts];
   return serve(async (request) => {
     const url = new URL(request.url ?? "/", "http://catalogue");
+    if (
+      testHooks &&
+      request.method === "POST" &&
+      url.pathname === "/api/v1/test/products"
+    ) {
+      const product = readTestProduct(await readJson(request), products);
+      if ("problem" in product) {
+        return error(400, "invalid_product", product.problem);
+      }
+      products.push(product);
+      return json(201, productBody(product));
+    }
+    // A shut door looks like no door at all
+    if (url.pathname.startsWith("/api/v1/test/")) {
+      return error(404, "not_found", "There is nothing at this address");
+    }
     if (request.method !== "GET") {
       return error(405, "method_not_allowed", "Only GET is allowed here");
     }
@@ -57,11 +93,11 @@ export function catalogueServer() {
       return json(200, { categories });
     }
     if (url.pathname === "/api/v1/products") {
-      return productList(url.searchParams);
+      return productList(products, url.searchParams);
     }
     const match = /^\/api\/v1\/products\/([^/]+)$/.exec(url.pathname);
     if (match !== null) {
-      return oneProduct(match[1]);
+      return oneProduct(products, match[1]);
     }
     return error(404, "not_found", "There is nothing at this address");
   });

@@ -59,3 +59,79 @@ describe("the catalogue service", { tags: ["SL-3"] }, () => {
     expect(body.error.code).toBe("invalid_id");
   });
 });
+
+describe("the catalogue's test door", { tags: ["SV-11"] }, () => {
+  const product = {
+    name: "Travel Kit 7f3a",
+    category: "travel",
+    price: 12.5,
+  };
+
+  function makeProduct(url: string, body: unknown) {
+    return fetch(`${url}/api/v1/test/products`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  test("is shut unless test hooks are on", async () => {
+    // The server of this file, started as production starts it
+    const response = await makeProduct(catalogueUrl, product);
+
+    expect(response.status).toBe(404);
+    expect((await response.json()).error.code).toBe("not_found");
+  });
+
+  test("makes a product that the catalogue then lists", async () => {
+    const testServer = catalogueServer({ testHooks: true });
+    const testUrl = await listen(testServer, 0);
+
+    const made = await makeProduct(testUrl, product);
+    const found = await fetch(
+      `${testUrl}/api/v1/products?search=7f3a&category=travel`,
+    );
+
+    expect(made.status).toBe(201);
+    const body = await made.json();
+    expect(body).toEqual({
+      id: 38,
+      slug: "travel-kit-7f3a",
+      name: "Travel Kit 7f3a",
+      description: "Made by a test.",
+      category: "travel",
+      price: 12.5,
+      currency: "EUR",
+      inStock: true,
+      imageUrl: null,
+    });
+    expect((await found.json()).products).toEqual([body]);
+    await close(testServer);
+  });
+
+  test("refuses a product it cannot make, and says why", async () => {
+    const testServer = catalogueServer({ testHooks: true });
+    const testUrl = await listen(testServer, 0);
+
+    const answers = await Promise.all([
+      makeProduct(testUrl, { ...product, name: "" }),
+      makeProduct(testUrl, { ...product, category: "toys" }),
+      makeProduct(testUrl, { ...product, price: 12.505 }),
+      makeProduct(testUrl, { ...product, inStock: "yes" }),
+    ]);
+
+    const problems = await Promise.all(
+      answers.map(async (answer) => [
+        answer.status,
+        (await answer.json()).error.code,
+      ]),
+    );
+    expect(problems).toEqual([
+      [400, "invalid_product"],
+      [400, "invalid_product"],
+      [400, "invalid_product"],
+      [400, "invalid_product"],
+    ]);
+    await close(testServer);
+  });
+});

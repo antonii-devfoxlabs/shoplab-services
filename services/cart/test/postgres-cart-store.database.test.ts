@@ -59,6 +59,24 @@ describe("the cart store in Postgres", { tags: ["SL-4"] }, () => {
     expect(cart).toEqual(deskMatCart);
   });
 
+  test("saving a cart again moves the time it was last saved", async () => {
+    const store = postgresCartStore(pool);
+    const lastSaved = async () => {
+      const result = await pool.query(
+        "select updated_at from carts where token = $1",
+        ["token-of-omar"],
+      );
+      return result.rows[0].updated_at as Date;
+    };
+
+    await store.save("token-of-omar", deskMatCart);
+    const first = await lastSaved();
+    await store.save("token-of-omar", { ...deskMatCart, promoCode: null });
+    const second = await lastSaved();
+
+    expect(second.getTime()).toBeGreaterThan(first.getTime());
+  });
+
   test("a token never saved has no cart", async () => {
     const cart = await postgresCartStore(pool).load("token-of-nobody");
 

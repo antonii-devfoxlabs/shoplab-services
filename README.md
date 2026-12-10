@@ -101,6 +101,26 @@ node services/cart/src/main.ts
 node services/gateway/src/main.ts
 ```
 
+## Old carts
+
+Nothing deletes a cart, so every run of the suite leaves its carts in
+Postgres. Each row keeps `updated_at`, the time the cart was last
+saved. A **sweep** removes the carts nobody has saved for a while.
+First count what it would remove:
+
+```bash
+docker compose exec postgres psql -U shoplab -c "select count(*) from carts where updated_at < now() - interval '1 hour'"
+```
+
+Then remove them:
+
+```bash
+docker compose exec postgres psql -U shoplab -c "delete from carts where updated_at < now() - interval '1 hour'"
+```
+
+Keep the age longer than your longest run. A sweep with a shorter age,
+or with none, empties carts that a running test still uses.
+
 ## Coverage
 
 `npm run check` also measures **code coverage**: which statements,

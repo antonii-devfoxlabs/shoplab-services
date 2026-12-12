@@ -392,11 +392,12 @@ curl -b cart.txt -i --json @docs/examples/order.json http://localhost:3570/api/v
 
 The orders service saves the order in Postgres, in the tables
 `orders` and `order_items`, as ShopLab's `/docs/database` describes
-them, and empties the cart. It answers 201 with the order. An empty
-cart gets 409 with the code `empty_cart`.
-
-Then it tells the rest of the shop, in two ways, with the same
-`order.placed` event:
+them, and empties the cart. Then it tells the rest of the shop, in
+two ways, with the same `order.placed` event, and only after that
+answers 201 with the order. So the event can reach a listener before
+the answer reaches the caller. The promise: a listener gets the event
+within 5 seconds of the order. An empty cart gets 409 with the code
+`empty_cart`, and no event.
 
 - **To other services, through a queue.** It publishes the event to
   RabbitMQ, a **message broker**: a server that takes messages and

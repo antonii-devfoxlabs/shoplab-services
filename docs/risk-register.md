@@ -48,12 +48,13 @@ services has been seen to fail when the risk happens.
 | Empty product    | An id no product has gets OK over gRPC with an empty product, which a caller reads as a real one costing 0       | SV-13       | 2          | 3      | 6     | Catalogue over gRPC: an id no product has gets NOT_FOUND                                                                                        |
 | Silent order     | An order is saved, but no `order.placed` event reaches the services that act on it, so the order is never packed | SV-14       | 2          | 3      | 6     | Orders service: an order is saved, published once, and the cart emptied; order events in RabbitMQ: a queue bound to order.placed gets the event |
 | Lost order event | The broker is down when an order is saved: the order stays, its event is lost, and nothing sends it again        | SV-14       | 1          | 3      | 3     | Nothing: the service says which order's event was lost; keeping events to send again (an outbox) would cover it                                 |
+| Writing reader   | A test suite that reads the database to check an order deletes or changes the shop's rows instead                | SV-15       | 2          | 3      | 6     | Database: the reader reads a table made after it, and a delete is refused                                                                       |
 
 ## Risk coverage
 
 Risk coverage counts the risks above that are covered, each weighed by
-its score. Twenty of the twenty-five risks are covered: 91 of their 112
-points, or 81%. The 21 points left are the gateway's three other risks,
+its score. Twenty-one of the twenty-six risks are covered: 97 of their 118
+points, or 82%. The 21 points left are the gateway's three other risks,
 Courier drift and Lost order event. Only a test against the courier's own sandbox can
 see Courier drift; it runs on a schedule, not on every change (README,
 "Third parties").

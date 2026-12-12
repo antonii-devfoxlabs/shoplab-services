@@ -28,10 +28,11 @@ you can read every one of them.
 | Mailpit, in compose        | A mail server for tests: its inbox, page and API            | 3576 |
 | `services/orders`          | Places an order; its event and the order feed (SV-14)       | 3578 |
 | RabbitMQ, in compose       | The message broker the order events go to (AMQP)            | 3579 |
+| Postgres, in compose       | The database; test suites read it as `shoplab_reader`       | 3580 |
 | `docker-compose.yml`       | Starts Postgres and the three services, each in a container |      |
 | `vitest.config.ts`         | The tests by level: `unit`, `component`, `service`, …       |      |
 
-Ports 3570 to 3579 belong to these services, and every one of them is
+Ports 3570 to 3580 belong to these services, and every one of them is
 now taken.
 
 ## The tests, by level
@@ -197,8 +198,8 @@ in `vitest.config.ts`, `scarfSettings` in `package.json`).
 ## Requirements and the test map
 
 `docs/requirements.md` says what the services must do: ShopLab's
-stories they build, and five requirements of their own (SV-1 to
-SV-5). Each test names the requirement it checks in its `tags`, so
+stories they build, and requirements of their own (SV-1 to
+SV-15). Each test names the requirement it checks in its `tags`, so
 `npx vitest list --tagsFilter=SL-4` lists the tests of one
 requirement. `docs/test-map.md` puts each risk of the register at the
 cheapest level that can catch it, and names the gaps.
@@ -437,3 +438,21 @@ is down does not undo it. The event is then lost; the service says
 which order's event it lost. Keeping events to send them again (an
 **outbox**) is not built yet: see "Lost order event" in
 `docs/risk-register.md`.
+
+## Reading the database
+
+A test suite may read the database to check what a service stored
+(SV-15). It reads with the role `shoplab_reader`, which can read every
+table and change none, on port 3580:
+
+```bash
+docker compose exec postgres psql -U shoplab_reader -d shoplab -c "select id, total_cents from orders"
+```
+
+From your computer the address is
+`postgres://shoplab_reader:shoplab_reader@localhost:3580/shoplab`. An
+insert, update or delete gets "permission denied", and a query that
+runs longer than 5 seconds is stopped. `postgres/reader.sql` makes the
+role when Postgres creates the database, so a database made before it
+existed has no reader: `docker compose down` and start again. The
+services themselves still connect as `shoplab`, which owns the tables.

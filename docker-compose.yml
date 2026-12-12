@@ -2,14 +2,20 @@
 # `docker compose up --build --wait`; the API is then at
 # http://localhost:3570/api/v1, as ShopLab's is at /api/v1.
 services:
-  # The cart's database. Its data lives in the container: `docker compose
-  # down` removes the container, and every cart with it.
+  # The database of the cart and the orders. Its data lives in the
+  # container: `docker compose down` removes the container, and every cart
+  # and order with it.
   postgres:
     image: postgres:18-alpine
     environment:
       POSTGRES_USER: shoplab
       POSTGRES_PASSWORD: shoplab
       POSTGRES_DB: shoplab
+    # Test suites read it on port 3580, as shoplab_reader, a role that
+    # can read every table and change none (SV-15, postgres/reader.sql)
+    ports: ["3580:5432"]
+    volumes:
+      - ./postgres/reader.sql:/docker-entrypoint-initdb.d/reader.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "--username", "shoplab"]
       interval: 2s

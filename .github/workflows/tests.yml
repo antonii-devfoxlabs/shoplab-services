@@ -66,6 +66,11 @@ jobs:
       - name: Place an order from that cart through the gateway
         run: curl --fail --silent -b cart.txt --json @docs/examples/order.json http://localhost:3570/api/v1/orders
 
+      - name: Read the order as the test suites' reader, which changes nothing
+        run: |
+          docker compose exec -T postgres psql -U shoplab_reader -d shoplab -c "select id, total_cents from orders"
+          ! docker compose exec -T postgres psql -U shoplab_reader -d shoplab -c "delete from orders"
+
       - name: Stop the services
         if: ${{ !cancelled() }}
         run: docker compose down

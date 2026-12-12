@@ -33,6 +33,10 @@ export default defineConfig({
         name: "SV-14",
         description: "Orders, and the event the shop publishes for each",
       },
+      {
+        name: "SV-15",
+        description: "A reader for test suites, which changes nothing",
+      },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {

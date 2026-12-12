@@ -1,7 +1,9 @@
 // The catalogue's GraphQL door (SV-12): one address, POST /graphql. It
-// answers as the GraphQL over HTTP specification asks for JSON: 200 for
-// every request it can read, with what went wrong in `errors`, and 400
-// only for a body that is not a GraphQL request at all.
+// answers as GraphQL servers have long done for JSON: 200 for every
+// request it can read, with what went wrong in `errors`, and 400 only
+// for a body that is not a GraphQL request at all. The first edition of
+// the GraphQL over HTTP specification (September 2026) asks for 422 and
+// 294 in some of these cases instead (lesson 2.9.10).
 
 import { readFileSync } from "node:fs";
 import { buildSchema, graphql, GraphQLError } from "graphql";

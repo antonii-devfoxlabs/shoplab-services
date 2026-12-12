@@ -30,6 +30,8 @@ with the register, which says how likely and how harmful each risk is.
 | Silent quote     | SV-10       | 4     | Service                | Cart service: a job whose email cannot go says failed       |
 | Open test door   | SV-11       | 6     | Unit                   | Catalogue: the test door is shut unless TEST_HOOKS is on    |
 | Lost change      | SL-4        | 6     | Service                | Cart service: two products added at once both stay          |
+| Door drift       | SV-12       | 6     | Service                | Catalogue in GraphQL: a refused value in errors, with a 200 |
+| Empty product    | SV-13       | 6     | Service                | Catalogue over gRPC: an id no product has gets NOT_FOUND    |
 
 Four gaps. Three are in the gateway, at the integration level: only
 the services running together show them. Gateway cookie and Category
@@ -53,13 +55,13 @@ written.
 | --------------- | ----- |
 | Unit            | 52    |
 | Component       | 2     |
-| Service         | 29    |
+| Service         | 41    |
 | Database        | 4     |
 | Virtual service | 4     |
 | Contract        | 2     |
-| Integration     | 8     |
+| Integration     | 9     |
 
-101 tests. The pricing rules and the cart's rules sit on a wide unit
+114 tests. The pricing rules and the cart's rules sit on a wide unit
 base, as in a pyramid; the services in between, as in a honeycomb.
 
 ## Mutation runs

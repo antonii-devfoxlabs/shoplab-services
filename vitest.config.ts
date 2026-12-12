@@ -27,12 +27,15 @@ export default defineConfig({
         name: "SV-11",
         description: "A test door, in test environments only",
       },
+      { name: "SV-12", description: "The catalogue in GraphQL" },
+      { name: "SV-13", description: "The catalogue over gRPC" },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {
       provider: "v8",
-      // Every source file, so a file no test loads counts as 0%
-      include: ["packages/*/src/**", "services/*/src/**"],
+      // Every source file, so a file no test loads counts as 0%. Code
+      // only: a schema file (.graphql, .proto) is not JavaScript
+      include: ["packages/*/src/**/*.{ts,tsx}", "services/*/src/**/*.ts"],
       // main.ts only starts a service: the containers job runs it
       exclude: ["**/*.test.ts", "**/*.test.tsx", "services/*/src/main.ts"],
       // A floor at today's numbers: the run fails if any falls below.

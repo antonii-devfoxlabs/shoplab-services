@@ -1,0 +1,25 @@
+// The catalogue for the shop's other services (SV-13), over gRPC on
+// port 3577. The same products as GET /api/v1/products/{id}, with the
+// price in cents, as the shop keeps it.
+syntax = "proto3";
+
+package shoplab.catalogue.v1;
+
+service Catalogue {
+  // One product. An id under 1 gets INVALID_ARGUMENT; an id no
+  // product has gets NOT_FOUND.
+  rpc GetProduct(GetProductRequest) returns (Product);
+}
+
+message GetProductRequest {
+  int32 id = 1;
+}
+
+message Product {
+  int32 id = 1;
+  string slug = 2;
+  string name = 3;
+  string category = 4;
+  int32 price_cents = 5;
+  bool in_stock = 6;
+}

@@ -19,6 +19,7 @@ you can read every one of them.
 | `packages/http`            | What every service needs to answer HTTP with JSON           | —    |
 | `packages/ui`              | Parts of the shop's pages, as React components (SL-4)       | —    |
 | `services/catalogue`       | Products and categories: `/api/v1/products`, `/categories`  | 3571 |
+| `services/catalogue`       | The same catalogue in GraphQL (`/graphql`) and over gRPC    | 3577 |
 | `services/cart`            | A visitor's cart: `/api/v1/cart`; keeps carts in Postgres   | 3572 |
 | `services/gateway`         | One address for the whole API; passes each request on       | 3570 |
 | `services/delivery`        | Books the courier for a courier delivery (SL-7)             | 3573 |

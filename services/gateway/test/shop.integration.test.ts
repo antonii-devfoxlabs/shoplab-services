@@ -49,6 +49,23 @@ describe("the shop API through the gateway", () => {
   // Every test in this file shares one cart service, so this one reads
   // the shop's settings and changes nothing
   test(
+    "the catalogue's GraphQL door answers at the same address",
+    { tags: ["SV-12"] },
+    async () => {
+      const response = await fetch(`${shopUrl}/graphql`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query: '{ product(id: "11") { name } }' }),
+      });
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({
+        data: { product: { name: "Desk Mat" } },
+      });
+    },
+  );
+
+  test(
     "the shop's settings answer at the same address",
     { tags: ["SV-9"] },
     async () => {

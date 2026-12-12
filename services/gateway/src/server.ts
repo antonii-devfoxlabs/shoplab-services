@@ -17,7 +17,9 @@ function serviceFor(path: string, routes: Routes): string | undefined {
     path.startsWith("/api/v1/categories") ||
     // The catalogue's test door (SV-11); the catalogue keeps it shut
     // unless its environment opens it
-    path === "/api/v1/test/products"
+    path === "/api/v1/test/products" ||
+    // The catalogue's GraphQL door (SV-12)
+    path === "/graphql"
   ) {
     return routes.catalogueUrl;
   }

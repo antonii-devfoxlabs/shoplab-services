@@ -1,0 +1,50 @@
+# The catalogue as GraphQL (SV-12): the same products and the same
+# rules as GET /api/v1/products, but the client names the fields it
+# wants. POST /graphql with {"query": "...", "variables": {...}}.
+
+type Query {
+  "One product, or null when no product has this id"
+  product(id: ID!): Product
+  "A page of products, found and sorted as GET /api/v1/products does"
+  products(
+    search: String
+    category: String
+    sort: Sort
+    page: Int
+    limit: Int
+  ): ProductPage!
+  "The five categories, in the order the shop shows them"
+  categories: [Category!]!
+}
+
+enum Sort {
+  NAME_ASC
+  PRICE_ASC
+  PRICE_DESC
+}
+
+type Product {
+  id: ID!
+  slug: String!
+  name: String!
+  description: String!
+  category: String!
+  "The price in euros"
+  price: Float!
+  currency: String!
+  inStock: Boolean!
+  imageUrl: String
+}
+
+type ProductPage {
+  products: [Product!]!
+  total: Int!
+  page: Int!
+  limit: Int!
+  pageCount: Int!
+}
+
+type Category {
+  slug: String!
+  name: String!
+}

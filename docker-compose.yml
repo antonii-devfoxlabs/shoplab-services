@@ -20,11 +20,13 @@ services:
     command: ["node", "services/catalogue/src/main.ts"]
     environment:
       PORT: "3571"
+      # The catalogue's gRPC door for the other services (SV-13)
+      GRPC_PORT: "3577"
       # These services are a test environment, so the catalogue's test
       # door is open (SV-11). TEST_HOOKS=off before `docker compose up`
       # shuts it, as production has it.
       TEST_HOOKS: ${TEST_HOOKS:-on}
-    ports: ["3571:3571"]
+    ports: ["3571:3571", "3577:3577"]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3571/health"]
       interval: 2s

@@ -47,12 +47,17 @@ describe(
         body: JSON.stringify({ email: "lucia@example.com" }),
       });
 
-      // The service sends after it answers, so wait for the email
+      // The service sends after it answers, so wait for the email. The
+      // poll's own second was too short on a busy machine: a mail server
+      // can take seconds (server.ts), so the wait is the cart's 10 (SV-10)
       await expect
-        .poll(async () => {
-          const inbox = await fetch(`${mailpitApi}/api/v1/messages`);
-          return (await inbox.json()).messages_count;
-        })
+        .poll(
+          async () => {
+            const inbox = await fetch(`${mailpitApi}/api/v1/messages`);
+            return (await inbox.json()).messages_count;
+          },
+          { message: "the code's email reaches the inbox", timeout: 10_000 },
+        )
         .toBe(1);
       const message = await fetch(`${mailpitApi}/api/v1/message/latest`);
       const email = await message.json();

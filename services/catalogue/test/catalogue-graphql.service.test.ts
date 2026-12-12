@@ -60,12 +60,15 @@ describe("the catalogue in GraphQL", { tags: ["SV-12"] }, () => {
   });
 
   test("puts a refused value in errors, with a 200", async () => {
-    const answer = await ask({ query: "{ products(limit: 100) { total } }" });
+    const answer = await ask({
+      query: '{ products(category: "toys") { total } }',
+    });
     expect(answer.status).toBe(200);
     expect(answer.body).toEqual({
       errors: [
         {
-          message: "limit must be a whole number from 1 to 50",
+          message:
+            "category must be one of kitchen, desk, garden, travel, stationery",
           locations: [{ line: 1, column: 3 }],
           path: ["products"],
         },

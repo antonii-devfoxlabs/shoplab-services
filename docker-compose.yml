@@ -65,14 +65,55 @@ services:
       CATALOGUE_URL: http://catalogue:3571
       CART_URL: http://cart:3572
       SIGN_IN_URL: http://sign-in:3575
+      ORDERS_URL: http://orders:3578
     ports: ["3570:3570"]
     depends_on:
       cart:
         condition: service_healthy
       sign-in:
         condition: service_healthy
+      orders:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3570/health"]
+      interval: 2s
+      retries: 15
+
+  # The message broker: the orders service publishes each order.placed
+  # event here, and every service that listens reads its own queue
+  # (SV-14). Its AMQP port is 3579 on your computer.
+  rabbitmq:
+    image: rabbitmq:4.4.1-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shoplab
+      RABBITMQ_DEFAULT_PASS: shoplab
+    ports: ["3579:5672"]
+    # Healthy once the broker takes connections on its AMQP port. Not
+    # rabbitmq-diagnostics: run by the health check as root before the
+    # broker starts, it writes a cookie file the broker cannot read
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "5672"]
+      interval: 2s
+      retries: 30
+
+  orders:
+    build: .
+    command: ["node", "services/orders/src/main.ts"]
+    environment:
+      PORT: "3578"
+      CART_URL: http://cart:3572
+      DATABASE_URL: postgres://shoplab:shoplab@postgres:5432/shoplab
+      EVENTS_URL: amqp://shoplab:shoplab@rabbitmq:5672
+    ports: ["3578:3578"]
+    depends_on:
+      cart:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3578/health"]
       interval: 2s
       retries: 15
 

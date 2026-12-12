@@ -63,6 +63,9 @@ jobs:
           curl --fail --silent -b cart.txt -o quote.pdf http://localhost:3570/api/v1/cart/quote
           head -c 5 quote.pdf | grep -q "%PDF-"
 
+      - name: Place an order from that cart through the gateway
+        run: curl --fail --silent -b cart.txt --json @docs/examples/order.json http://localhost:3570/api/v1/orders
+
       - name: Stop the services
         if: ${{ !cancelled() }}
         run: docker compose down

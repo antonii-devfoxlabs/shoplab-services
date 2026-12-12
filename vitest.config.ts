@@ -29,6 +29,10 @@ export default defineConfig({
       },
       { name: "SV-12", description: "The catalogue in GraphQL" },
       { name: "SV-13", description: "The catalogue over gRPC" },
+      {
+        name: "SV-14",
+        description: "Orders, and the event the shop publishes for each",
+      },
     ],
     // `npx vitest run --coverage` counts which code the tests ran
     coverage: {
@@ -77,6 +81,14 @@ export default defineConfig({
         test: {
           name: "database",
           include: ["services/*/test/**/*.database.test.ts"],
+        },
+      },
+      {
+        // One service against a real message broker, a RabbitMQ started
+        // in a container for the run: needs Docker
+        test: {
+          name: "broker",
+          include: ["services/*/test/**/*.broker.test.ts"],
         },
       },
       {

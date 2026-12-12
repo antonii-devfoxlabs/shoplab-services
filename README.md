@@ -26,11 +26,13 @@ you can read every one of them.
 | `virtual-services/courier` | The courier company's API, played by WireMock               | 3574 |
 | `services/sign-in`         | Signs a customer in with a code sent by email (SV-6)        | 3575 |
 | Mailpit, in compose        | A mail server for tests: its inbox, page and API            | 3576 |
+| `services/orders`          | Places an order; its event and the order feed (SV-14)       | 3578 |
+| RabbitMQ, in compose       | The message broker the order events go to (AMQP)            | 3579 |
 | `docker-compose.yml`       | Starts Postgres and the three services, each in a container |      |
 | `vitest.config.ts`         | The tests by level: `unit`, `component`, `service`, …       |      |
 
-Ports 3570 to 3579 belong to these services. Later lessons add more of
-the shop in this range.
+Ports 3570 to 3579 belong to these services, and every one of them is
+now taken.
 
 ## The tests, by level
 
@@ -40,6 +42,7 @@ the shop in this range.
 | `component`   | `packages/ui/src/*.test.tsx`            | One part of a page, in a browser             |
 | `service`     | `services/*/test/*.service.test.ts`     | One service, over HTTP                       |
 | `database`    | `services/*/test/*.database.test.ts`    | One service's code, real Postgres            |
+| `broker`      | `services/*/test/*.broker.test.ts`      | One service's code, real RabbitMQ            |
 | `virtual`     | `services/*/test/*.virtual.test.ts`     | One service, a third party's virtual service |
 | `contract`    | `services/*/test/*.contract.test.ts`    | Each side of a contract, alone               |
 | `integration` | `services/*/test/*.integration.test.ts` | Two or more real services together           |
@@ -63,7 +66,8 @@ Playwright installs:
 npx playwright install chromium
 ```
 
-The `database` tests start Postgres in a container for the run, with
+The `database` and `broker` tests start Postgres and RabbitMQ in a
+container for the run, with
 [Testcontainers](https://node.testcontainers.org/), so they need Docker
 running (Docker Desktop, or Docker Engine on Linux). Every check, as the
 pipeline runs it:
@@ -375,3 +379,60 @@ The turns live in the cart service's memory, so they hold while one
 copy of it runs, as `docker compose` runs it. Several copies would need
 the database to take the turns. A service test adds two products at
 once and checks that both stay.
+
+## Orders and their event
+
+A visitor can place an order from the cart (SV-14). The services have
+no accounts yet, so it is a guest's order. Through the gateway, with the
+cart's cookie from the shopping list above:
+
+```bash
+curl -b cart.txt -i --json @docs/examples/order.json http://localhost:3570/api/v1/orders
+```
+
+The orders service saves the order in Postgres, in the tables
+`orders` and `order_items`, as ShopLab's `/docs/database` describes
+them, and empties the cart. It answers 201 with the order. An empty
+cart gets 409 with the code `empty_cart`.
+
+Then it tells the rest of the shop, in two ways, with the same
+`order.placed` event:
+
+- **To other services, through a queue.** It publishes the event to
+  RabbitMQ, a **message broker**: a server that takes messages and
+  keeps them in **queues** until a listener reads them. The event goes
+  to the exchange `shoplab.events` with the routing key
+  `order.placed`. A service that wants order events makes a queue of
+  its own and binds it to that key; the broker puts a copy of each event
+  in every bound queue. A test listens the same way, on a queue of its
+  own, never on another service's queue, where it would take that
+  service's messages. From your computer the broker is at
+  `amqp://shoplab:shoplab@localhost:3579`.
+- **To pages, through a WebSocket.** Every open connection of the
+  order feed, `ws://localhost:3578/api/v1/orders/feed`, gets the event
+  as one text message. The feed sends nothing again: a connection opened
+  after the order never sees it.
+
+The event for the order above, as the queue and the feed both got it:
+
+```json
+{
+  "type": "order.placed",
+  "eventId": "40373a0e-31a1-4bce-a710-4d729077d825",
+  "orderId": 1,
+  "placedAt": "2026-12-12T21:07:55.506Z",
+  "fullName": "Lena Novak",
+  "deliveryMethod": "pickup",
+  "totalCents": 10596,
+  "lines": [
+    { "productId": 11, "productName": "Desk Mat", "quantity": 3 },
+    { "productId": 10, "productName": "Cable Organizer", "quantity": 4 }
+  ]
+}
+```
+
+The order is saved before the event is published, and a broker that
+is down does not undo it. The event is then lost; the service says
+which order's event it lost. Keeping events to send them again (an
+**outbox**) is not built yet: see "Lost order event" in
+`docs/risk-register.md`.

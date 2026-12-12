@@ -176,6 +176,13 @@ export function cartServer(
       return save(200, cart);
     }
 
+    // Empties the cart, as the orders service does once an order is
+    // placed (SV-14). The promo code goes with the lines; the cart's own
+    // settings stay.
+    if (url.pathname === "/api/v1/cart" && request.method === "DELETE") {
+      return save(200, { ...emptyCart(), settings: cart.settings });
+    }
+
     if (url.pathname === "/api/v1/cart/items" && request.method === "POST") {
       const body = (await readJson(request)) as
         { productId?: unknown; quantity?: unknown } | undefined;

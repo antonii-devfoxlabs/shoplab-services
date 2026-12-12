@@ -111,6 +111,28 @@ describe("the cart service", () => {
       expect(body.cart.lines[0].unitPriceCents).toBe(2200);
     },
   );
+
+  test(
+    "emptying a cart leaves no lines in it",
+    { tags: ["SV-14"] },
+    async () => {
+      const addToCart = await cartWith(fakeCatalogue([deskMat]));
+      const added = await addToCart(11);
+      const cookie = added.headers.get("set-cookie") ?? "";
+      const cartUrl = new URL(added.url).origin;
+
+      const emptied = await fetch(`${cartUrl}/api/v1/cart`, {
+        method: "DELETE",
+        headers: { cookie },
+      });
+
+      expect(emptied.status).toBe(200);
+      const read = await fetch(`${cartUrl}/api/v1/cart`, {
+        headers: { cookie },
+      });
+      expect((await read.json()).cart.lines).toEqual([]);
+    },
+  );
 });
 
 // Two requests for one cart at the same time: two tabs of one visitor,

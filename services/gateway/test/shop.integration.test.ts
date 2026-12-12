@@ -1,16 +1,20 @@
-// Integration tests of the whole shop API: the gateway, the catalogue
-// and the cart, all started for the run, called at one address as the
-// Level 1 suite calls ShopLab
+// Integration tests of the whole shop API: the gateway, the catalogue,
+// the cart and the orders, all started for the run, called at one
+// address as the Level 1 suite calls ShopLab
 
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { close, listen, serve } from "../../../packages/http/src/http.ts";
 import { cartServer } from "../../cart/src/server.ts";
 import { catalogueServer } from "../../catalogue/src/server.ts";
+import { memoryPublisher } from "../../orders/src/events.ts";
+import { ordersServer } from "../../orders/src/server.ts";
 import { gatewayServer } from "../src/server.ts";
 
 // The test door is open, as in docker compose (SV-11)
 const catalogue = catalogueServer({ testHooks: true });
 let cart: ReturnType<typeof cartServer>;
+let orders: ReturnType<typeof ordersServer>;
+const events = memoryPublisher();
 let gateway: ReturnType<typeof gatewayServer>;
 let shopUrl = "";
 
@@ -18,12 +22,16 @@ beforeAll(async () => {
   const catalogueUrl = await listen(catalogue, 0);
   cart = cartServer(catalogueUrl);
   const cartUrl = await listen(cart, 0);
-  gateway = gatewayServer({ catalogueUrl, cartUrl });
+  orders = ordersServer({ cartUrl, publish: events.publish });
+  const ordersUrl = await listen(orders.server, 0);
+  gateway = gatewayServer({ catalogueUrl, cartUrl, ordersUrl });
   shopUrl = await listen(gateway, 0);
 });
 
 afterAll(async () => {
   await close(gateway);
+  orders.feed.close();
+  await close(orders.server);
   await close(cart);
   await close(catalogue);
 });
@@ -122,6 +130,31 @@ describe("the shop API through the gateway", () => {
 
       expect(made.status).toBe(201);
       expect((await product.json()).name).toBe("Garden Kit 2b9c");
+    },
+  );
+
+  test(
+    "an order is placed from the cart at the same address",
+    { tags: ["SV-14"] },
+    async () => {
+      const added = await fetch(`${shopUrl}/api/v1/cart/items`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ productId: 11, quantity: 1 }),
+      });
+      const cookie = added.headers.get("set-cookie") ?? "";
+
+      const placed = await fetch(`${shopUrl}/api/v1/orders`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({ deliveryMethod: "pickup", fullName: "Omar" }),
+      });
+
+      expect(placed.status).toBe(201);
+      const { order } = await placed.json();
+      expect(events.published).toContainEqual(
+        expect.objectContaining({ orderId: order.id }),
+      );
     },
   );
 

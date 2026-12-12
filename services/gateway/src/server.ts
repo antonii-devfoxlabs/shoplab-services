@@ -9,6 +9,8 @@ export type Routes = {
   cartUrl: string;
   // The sign-in service (SV-6), when the shop runs one
   signInUrl?: string;
+  // The orders service (SV-14), when the shop runs one
+  ordersUrl?: string;
 };
 
 function serviceFor(path: string, routes: Routes): string | undefined {
@@ -29,6 +31,9 @@ function serviceFor(path: string, routes: Routes): string | undefined {
   }
   if (path.startsWith("/api/v1/auth/")) {
     return routes.signInUrl;
+  }
+  if (path === "/api/v1/orders") {
+    return routes.ordersUrl;
   }
   return undefined;
 }
